@@ -554,8 +554,8 @@ function layoutRec(narrow){
   recYFront=recYBack+clamp(H*.135,68,128);
   bgScale=narrow?.68:.64;
   const bot=H-(narrow?56:clamp(H*.08,52,80)), availF=bot-recYFront-8, availB=H*.76;
-  const fgBaseW=narrow?Math.min(W*.82,360):clamp(W*.25,320,395), fgPad=narrow?20:clamp(fgBaseW*.072,22,28);
-  const bgBaseW=narrow?Math.min(W*.78,320):clamp(W*.22,285,330), bgPad=narrow?18:clamp(bgBaseW*.072,20,25);
+  const fgBaseW=narrow?Math.min(W*.82,360):clamp(W*.25,320,395), fgPad=narrow?24:clamp(fgBaseW*.088,27,34);
+  const bgBaseW=narrow?Math.min(W*.78,320):clamp(W*.22,285,330), bgPad=narrow?22:clamp(bgBaseW*.088,25,31);
   const R=rng(23);
   let xf=0;
   recFg.forEach(n=>{
@@ -780,7 +780,7 @@ function layout(){
     { const e1=b2El.querySelector(".e1").getBoundingClientRect(), sp=Fb*.46; let x0=ax+(e1.right-r0.left)+Fb*.5, y0=BRY+(e1.top-r0.top);
       if(x0+sp*4>W*.94){x0=BRX+Fb*.05; y0=b2y+b2El.offsetHeight+Fb*.55}
       BROW=[0,1,2,3,4].map(j=>[x0+sp*j,y0]); }
-    b2.frames=[[0,{x:ax,y:b2y+18,o:0}],[S1-.004,{x:ax,y:b2y+18,o:0}],[S1+.034,{x:ax,y:b2y,o:1},easeOut],[SB-.04,{x:ax,y:b2y,o:1}],[SB-.008,{x:ax,y:b2y-14,o:0}]];
+    b2.frames=[[0,{x:ax,y:b2y+18,o:0}],[S1-.004,{x:ax,y:b2y+18,o:0}],[S1+.034,{x:ax,y:b2y,o:1},easeOut],[SB-.024,{x:ax,y:b2y,o:1}],[SB-.006,{x:ax,y:b2y-14,o:0}]];
     scrim.frames=[[0,{x:0,y:0,o:0}],[S1-.03,{x:0,y:0,o:0}],[S1+.02,{x:0,y:0,o:1}],[S2,{x:0,y:0,o:1}],[S2+.06,{x:0,y:0,o:0}]]; }
 
   /* QDSAC page: sits in the held stop; the last dot parks in front of its title */
@@ -830,9 +830,9 @@ function layout(){
   ORDER.forEach((ch,i)=>{ if(i===LAST)return;
     const D=dots[ch], gl=G[ch], j=i<LAST?i:i-1, P=BROW[j], sd=BRD*.8/(2*gl.r*k), f=D.frames.map(fr=>[sOf(fr[0]),fr[1],fr[2]]), A=f[f.length-1][1], t0=f[f.length-1][0], t1=S1-.002, seg=[];
     for(let m=1;m<=10;m++){const u=m/10, e=ease(u), pt=bez(A.x,A.y,P[0],P[1],(j%2?.16:-.12),e); seg.push([lerp(t0,t1,u),{x:pt[0],y:pt[1],r:0,s:lerp(A.s,sd,e),o:1},t=>t])}
-    const cS=S1+.02+j*.011, cE=cS+.03, up={x:P[0],y:P[1]-H*.018,r:0,s:0};
+    const cS=S1+.006+j*.009, cE=cS+.024, up={x:P[0],y:P[1]-H*.018,r:0,s:0};
     D.byS=1; D.frames=f.concat(seg,[[cS,{x:P[0],y:P[1],r:0,s:sd,o:1}],[cS+.008,{x:P[0],y:P[1]-H*.004,r:0,s:sd*1.22,o:1},easeOut],[cE,{...up,o:1},t=>t*t*(3-2*t)],[cE+.001,{...up,o:0}]]);
-    PJ0[i]=cS+.006; PJW[i]=cE-cS-.012; });
+    PJ0[i]=cS+.004; PJW[i]=cE-cS-.01; });
   /* hero copy */
   hero.frames=[[0,{x:narrow?W*.06:W*.065,y:narrow?H*.12:H*.15,o:1}],[.05,{x:narrow?W*.06:W*.065,y:narrow?H*.12:H*.15,o:1}],[.13,{x:narrow?W*.06:W*.065,y:H*.1,o:0}]];
   hint.frames=[[0,{x:narrow?W*.06:W*.065,y:H*.9-34,o:1}],[.03,{x:narrow?W*.06:W*.065,y:H*.9-34,o:0}]];
@@ -925,7 +925,7 @@ function buildParticles(narrow){
   const per=narrow?60:115, r=rng(77); PT=[];
   ORDER.forEach((ch,i)=>{for(let n=0;n<per;n++){const a=r()*6.283,rad=Math.sqrt(r())*.82;
     PT.push({i,ox:Math.cos(a)*rad,oy:Math.sin(a)*rad,c:Math.floor(r()*3),cu:.5+(r()-.5)*.56,cv:.52+(r()-.5)*.3,d:r()*1.25,du:.85+r()*.55,bend:(r()-.5)*.7,
-      sx:r(),sy:Math.pow(r(),1.5)*.8,ss:.5+r()*1.2,ph:r()*6.283,sp:.5+r()*1.7,pj:(PJ0[i]??.775)+r()*(PJW[i]??.05),pd:.03+r()*.02,per,bd:.012+r()*.01,cx:.06+.88*r(),cy:.64+.27*Math.pow(r(),.85),cs:1.5+r()*1.3,rs:SB-.055+r()*.03});}});
+      sx:r(),sy:Math.pow(r(),1.5)*.8,ss:.5+r()*1.2,ph:r()*6.283,sp:.5+r()*1.7,pj:(PJ0[i]??.775)+r()*(PJW[i]??.05),pd:.03+r()*.02,per,bd:.014+r()*.008,cx:.06+.88*r(),cy:.64+.27*Math.pow(r(),.85),cs:1.5+r()*1.3,rs:SB-.012+r()*.012});}});
   for(const q of PT){ if(q.i===LAST)continue; const v=sample(dots[ORDER[q.i]],q.pj), rr=dots[ORDER[q.i]].rad*(v.s??1); q.x0=v.x+q.ox*rr; q.y0=v.y+q.oy*rr; }
   const dpr=1; fx.width=W*dpr; fx.height=H*dpr; fx.style.width=W+"px"; fx.style.height=H+"px"; fc.setTransform(dpr,0,0,dpr,0,0);
 }
@@ -970,7 +970,7 @@ const HOLD_P=.875,S1=.565,SB=.659,S2=.78,SA=.888;
    while the recognition belt runs on its own progress q */
 const BASEV=1015, SH=SA+.004;
 /* vh of page scroll per unit of s, beat by beat: the bridge, the QDSAC stop and Activity get more room */
-const KS=[0,S1,SB,S2,SH,1], KM=[1,1.3,2.0,2.6,1], KV=[0]; for(let i=0;i<5;i++)KV.push(KV[i]+(KS[i+1]-KS[i])*BASEV*KM[i]);
+const KS=[0,S1,SB,S2,SH,1], KM=[1,2.6,2.0,2.6,1], KV=[0]; for(let i=0;i<5;i++)KV.push(KV[i]+(KS[i+1]-KS[i])*BASEV*KM[i]);
 const VSH=KV[4]; let TOTV=KV[5]+480;
 function recomputeMap(){TOTV=KV[5]+RV;document.getElementById("track").style.height=(TOTV+100)+"vh"}
 const vOfS=s=>{let i=0;while(i<4&&s>KS[i+1])i++;return KV[i]+(s-KS[i])*BASEV*KM[i]};
