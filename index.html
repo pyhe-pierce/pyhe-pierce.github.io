@@ -830,9 +830,10 @@ function layout(){
   ORDER.forEach((ch,i)=>{ if(i===LAST)return;
     const D=dots[ch], gl=G[ch], j=i<LAST?i:i-1, P=BROW[j], sd=BRD*1.05/(2*gl.r*k), f=D.frames.map(fr=>[sOf(fr[0]),fr[1],fr[2]]), A=f[f.length-1][1], t0=f[f.length-1][0], t1=S1-.002, seg=[];
     for(let m=1;m<=10;m++){const u=m/10, e=ease(u), pt=bez(A.x,A.y,P[0],P[1],(j%2?.16:-.12),e); seg.push([lerp(t0,t1,u),{x:pt[0],y:pt[1],r:0,s:lerp(A.s,sd,e),o:1},t=>t])}
-    const cS=S1+.006+j*.009, cE=cS+.024, up={x:P[0],y:P[1]-H*.018,r:0,s:0};
-    D.byS=1; D.bob=1; D.frames=f.concat(seg,[[cS,{x:P[0],y:P[1],r:0,s:sd,o:1}],[cS+.008,{x:P[0],y:P[1]-H*.004,r:0,s:sd*1.22,o:1},easeOut],[cE,{...up,o:1},t=>t*t*(3-2*t)],[cE+.001,{...up,o:0}]]);
-    PJ0[i]=cS+.004; PJW[i]=cE-cS-.01; });
+    /* it swells a touch, then comes apart all at once: its pieces start packed inside it and puff outward */
+    const cX=S1+.014+j*.008, big={x:P[0],y:P[1],r:0,s:sd*1.14};
+    D.byS=1; D.bob=1; D.frames=f.concat(seg,[[cX-.009,{x:P[0],y:P[1],r:0,s:sd,o:1}],[cX-.001,{...big,o:1},easeOut],[cX,{...big,o:0},t=>t]]);
+    PJ0[i]=cX; PJW[i]=0; });
   /* hero copy */
   hero.frames=[[0,{x:narrow?W*.06:W*.065,y:narrow?H*.12:H*.15,o:1}],[.05,{x:narrow?W*.06:W*.065,y:narrow?H*.12:H*.15,o:1}],[.13,{x:narrow?W*.06:W*.065,y:H*.1,o:0}]];
   hint.frames=[[0,{x:narrow?W*.06:W*.065,y:H*.9-34,o:1}],[.03,{x:narrow?W*.06:W*.065,y:H*.9-34,o:0}]];
@@ -925,7 +926,7 @@ function buildParticles(narrow){
   const per=narrow?60:115, r=rng(77); PT=[];
   ORDER.forEach((ch,i)=>{for(let n=0;n<per;n++){const a=r()*6.283,rad=Math.sqrt(r())*.82;
     PT.push({i,ox:Math.cos(a)*rad,oy:Math.sin(a)*rad,c:Math.floor(r()*3),cu:.5+(r()-.5)*.56,cv:.52+(r()-.5)*.3,d:r()*1.25,du:.85+r()*.55,bend:(r()-.5)*.7,
-      sx:r(),sy:Math.pow(r(),1.5)*.8,ss:.5+r()*1.2,ph:r()*6.283,sp:.5+r()*1.7,pj:(PJ0[i]??.775)+r()*(PJW[i]??.05),pd:.03+r()*.02,per,bd:.014+r()*.008,cx:.06+.88*r(),cy:.64+.27*Math.pow(r(),.85),cs:1.5+r()*1.3,rs:SB-.012+r()*.012});}});
+      sx:r(),sy:Math.pow(r(),1.5)*.8,ss:.5+r()*1.2,ph:r()*6.283,sp:.5+r()*1.7,pj:(PJ0[i]??.775)+r()*(PJW[i]??.05),pd:.03+r()*.02,per,bd:.024+r()*.012,pf:(narrow?.65:1)*(50+r()*80),cx:.06+.88*r(),cy:.64+.27*Math.pow(r(),.85),cs:1.5+r()*1.3,rs:SB-.012+r()*.012});}});
   for(const q of PT){ if(q.i===LAST)continue; const v=sample(dots[ORDER[q.i]],q.pj), rr=dots[ORDER[q.i]].rad*(v.s??1); q.x0=v.x+q.ox*rr; q.y0=v.y+q.oy*rr; }
   const dpr=1; fx.width=W*dpr; fx.height=H*dpr; fx.style.width=W+"px"; fx.style.height=H+"px"; fc.setTransform(dpr,0,0,dpr,0,0);
 }
@@ -952,7 +953,8 @@ function drawParticles(p,now,s){
     const ex=q.sx*W, ey=q.sy*H; let x,y,rad,al,c=STAR;
     if(q.i===LAST){ if(lastA<=0)continue; x=ex;y=ey;rad=q.ss;al=lastA*(.62+.38*Math.sin(tw*q.sp+q.ph)); }
     else{ const u1=(s-q.pj)/q.bd; if(u1<=0)continue; const u2=(s-q.rs)/q.pd, cx=q.cx*W, cy=q.cy*H;
-      if(u2<=0){ const e=easeOut(Math.min(1,u1)), pt=bez(q.x0,q.y0,cx,cy,q.bend,e); x=pt[0]; y=pt[1]+Math.sin(tw*q.sp+q.ph)*1.3*e; rad=lerp(2.2,q.cs,e); al=lerp(1,.86,e); }
+      if(u2<=0){ const e=1-Math.pow(1-Math.min(1,u1),2.2), f=1-e, kx=q.x0+q.ox*q.pf, ky=q.y0+q.oy*q.pf;
+        x=f*f*q.x0+2*f*e*kx+e*e*cx; y=f*f*q.y0+2*f*e*ky+e*e*cy+Math.sin(tw*q.sp+q.ph)*1.3*e; rad=lerp(2.2,q.cs,e); al=lerp(1,.86,e); }
       else { const e=easeOut(Math.min(1,u2)), pt=bez(cx,cy,ex,ey,q.bend*.5,e); x=pt[0]; y=pt[1]; rad=lerp(q.cs,q.ss,e); al=u2<1?lerp(.86,1,e):lerp(1,.62+.38*Math.sin(tw*q.sp+q.ph),Math.min(1,(u2-1)*3)); } }
     fc.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${al.toFixed(3)})`; fc.beginPath(); fc.arc(x,y,rad,0,6.283); fc.fill();
   }
