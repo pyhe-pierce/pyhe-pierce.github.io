@@ -92,11 +92,13 @@ canvas.cloud{pointer-events:none}
 #detail dd{font-size:clamp(15px,1.25vw,18px);line-height:1.36;margin-top:.35em}
 #detail .credit{margin-top:clamp(16px,3vh,30px);font-size:clamp(13px,1.05vw,16px);line-height:1.45;opacity:.78;max-width:46rem}
 #detail .credit p+p{margin-top:.3em}
-#club{width:min(88vw,47rem);color:var(--fg)}
+#club{width:min(88vw,31rem);color:var(--fg)}
 #club .kick{font-size:13px;letter-spacing:.1em;opacity:.65}
 #club h2{font-weight:400;font-size:var(--Fc);line-height:.98;letter-spacing:-.03em;margin-top:.12em;padding-left:.46em}
 #club .slot{display:inline-block;width:0;height:0;vertical-align:baseline}
-#club .lead{font-size:clamp(17px,1.85vw,26px);line-height:1.36;max-width:27em;margin-top:.85em}
+#club .lead{font-size:clamp(16px,1.4vw,20px);line-height:1.4;max-width:27em;margin-top:.85em}
+#club .facts{font-size:clamp(13.5px,1vw,15.5px);line-height:1.55;opacity:.72;margin-top:1.1em;max-width:30em}
+#qdw{position:absolute;left:0;top:0;pointer-events:none}
 #club dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2.2vw,30px) clamp(16px,3vw,48px);margin-top:clamp(18px,4vh,42px)}
 #club dt{font-size:12px;letter-spacing:.1em;text-transform:uppercase;opacity:.65}
 #club dd{font-size:clamp(14px,1.2vw,18px);line-height:1.36;margin-top:.3em}
@@ -389,9 +391,9 @@ function drawCloud(cv,w,h,seed){
   const oc=o.getContext("2d"), im=oc.createImageData(sw,sh);
   for(let j=0;j<sh;j++)for(let i=0;i<sw;i++){const d=dens((i+.5)*sc,(j+.5)*sc),k=(j*sw+i)*4;im.data[k]=im.data[k+1]=im.data[k+2]=255;im.data[k+3]=255*.78*Math.pow(d,1.5)}
   oc.putImageData(im,0,0); c.imageSmoothingEnabled=true; c.imageSmoothingQuality="high"; c.drawImage(o,0,0,sw*sc,sh*sc);
-  const cell=clamp(w/95,5,9); c.fillStyle="rgba(255,255,255,.8)";
+  const cell=clamp(w/95,5,9); c.fillStyle="rgba(255,255,255,.8)"; const dl=cv._dots=[];
   for(let y=cell/2;y<h;y+=cell)for(let x=cell/2;x<w;x+=cell){
-    const d=dens(x,y); if(d<.06)continue; const rad=cell*.4*Math.pow(ss(.04,.75,d),.7); c.beginPath(); c.arc(x,y,rad,0,6.283); c.fill();
+    const d=dens(x,y); if(d<.06)continue; const rad=cell*.4*Math.pow(ss(.04,.75,d),.7); c.beginPath(); c.arc(x,y,rad,0,6.283); c.fill(); if(rad>.9)dl.push([x,y,rad]);
   }
 }
 
@@ -457,8 +459,8 @@ function renderAct(s){
   const vis=skyO>.004?1:0; if(vis!==actVis){actEl.style.visibility=vis?"visible":"hidden";actVis=vis}
   if(!vis)return;
   const n=ACT.length, now=performance.now();
-  if(s<S2+.004){actT0=0;actSel=null}else if(!actT0)actT0=reduce?now-ACT_MS:now;
-  const g=actT0?clamp((now-actT0)/ACT_MS,0,1):0; if(actT0&&g<1)pushActive=true;
+  if(s<S2+.004)actSel=null;
+  const g=s<S2+.004?0:clamp((s-(S2+.008))/((SA-.04)-(S2+.008)),0,1);
   const at=i=>i/(n-1)*.86, lit=g<=0?-1:Math.min(n-1,Math.floor(g/.86*(n-1)+1e-6));
   const shown=actHover!=null?actHover:actSel!=null?actSel:Math.max(0,lit);
   const key=skyO.toFixed(3)+"|"+(textO/Math.max(skyO,.001)).toFixed(3)+"|"+shown+"|"+g.toFixed(3);
@@ -469,10 +471,10 @@ function renderAct(s){
   capEl2.style.visibility=lit<0?"hidden":"inherit";
   if(shown!==actShown){actShown=shown; const a=ACT[shown]; capEl2.querySelector("b").textContent=a[0]+" \u00b7 "+a[1]; capEl2.querySelector("p").textContent=a[2]; capEl2.classList.remove("swap"); void capEl2.offsetWidth; capEl2.classList.add("swap")}
 }
+const qdCv=el("canvas","",stage,2); qdCv.id="qdw"; const qdC=qdCv.getContext("2d"); let QDP=[], qdM=0, qdDirty=false;
 const clubEl=el("div","t",stage,36); clubEl.id="club"; clubEl.innerHTML=`<div class="kick">CLUB</div><h2><i class="slot"></i>QDSAC</h2>
-<p class="lead">The Qibao Dwight Student AI Committee, a student-led club set up in April 2026. Its line is short: understand AI, use it responsibly, build with it. I lead it, with two faculty advisors behind us.</p>
-<dl><div><dt>My role</dt><dd>Leader</dd></div><div><dt>What we run</dt><dd>Sharing sessions, campus surveys, workshops, and seasonal challenges that bring AI into art, code and research</dd></div>
-<div><dt>So far</dt><dd>A school-wide AI Creation Challenge and an AI Creation Workshop, both in 2026</dd></div><div><dt>Building</dt><dd>QDHarness, a campus AI workspace for students and teachers, still in development</dd></div></dl>
+<p class="lead">The student AI club at Qibao Dwight, which I lead.</p>
+<p class="facts">Workshops \u00b7 an AI Creation Challenge \u00b7 a Digital Citizenship workshop \u00b7 the Art Season contest \u00b7 QDHarness, in progress</p>
 <a class="btn" href="https://qdsac.scoryib.com" target="_blank" rel="noopener">Visit QDSAC</a>`; const club=track(clubEl,15); club.fade=1; club.byS=1;
 const b1El=el("div","t say",stage,36); b1El.id="bridge1"; b1El.innerHTML=`<p>Here is what there is so far.</p>`; const b1=track(b1El,6); b1.fade=1;
 const b2El=el("div","t say",stage,36); b2El.id="bridge2"; b2El.innerHTML=`<p><i class="slot"></i>Not everything I make ships.<br>Some of it is a room full of people.</p>`; const b2=track(b2El,15); b2.fade=1; b2.byS=1;
@@ -682,7 +684,7 @@ function setLang(n,zh){
 }
 
 /* ---------- layout: everything that depends on the viewport ---------- */
-let W,H,K=1,ROW=[],CDIM=[],PT=[],FAR=1,CLX=0,CLY=0,CLD=10,BRX=0,BRY=0,BRD=10;
+let W,H,K=1,ROW=[],CDIM=[],PT=[],PJ0=[],PJW=[],FAR=1,CLX=0,CLY=0,CLD=10,BRX=0,BRY=0,BRD=10;
 const LAST=ORDER.indexOf("i");
 function layout(){
   W=stage.clientWidth; H=stage.clientHeight;
@@ -761,9 +763,10 @@ function layout(){
 
   /* QDSAC page: sits in the held stop; the last dot parks in front of its title */
   { const Fc=clamp(W*(narrow?.135:.088),44,132); clubEl.style.setProperty("--Fc",Fc+"px"); clubEl.style.transform="none";
-    const qx=narrow?W*.06:W*.065, qy=Math.max(narrow?70:96,(H-clubEl.offsetHeight)/2-H*.02), sl=clubEl.querySelector(".slot"), r0=clubEl.getBoundingClientRect(), r1=sl.getBoundingClientRect();
+    const qx=narrow?W*.06:W*.065, qy=narrow?Math.max(84,H*.12):Math.max(96,(H-clubEl.offsetHeight)/2-H*.02), sl=clubEl.querySelector(".slot"), r0=clubEl.getBoundingClientRect(), r1=sl.getBoundingClientRect();
     CLD=Fc*.3; CLX=qx+(r1.left-r0.left)-Fc*.29; CLY=qy+(r1.top-r0.top)-Fc*.245; club.ox=0; club.oy=0;
-    club.frames=[[0,{x:qx,y:qy+22,o:0}],[SB+.004,{x:qx,y:qy+22,o:0}],[SB+.05,{x:qx,y:qy,o:1},easeOut],[S2-.045,{x:qx,y:qy,o:1}],[S2+.008,{x:qx,y:qy-16,o:0}]]; }
+    club.frames=[[0,{x:qx,y:qy+22,o:0}],[SB+.004,{x:qx,y:qy+22,o:0}],[SB+.05,{x:qx,y:qy,o:1},easeOut],[S2-.045,{x:qx,y:qy,o:1}],[S2+.008,{x:qx,y:qy-16,o:0}]];
+    layoutQd(narrow,qy+clubEl.offsetHeight); }
   { /* Activity: stars across the night sky, joined in time order */
     const ax=narrow?W*.06:W*.065, n=ACT.length, span=SA-S2;
     actEl.style.setProperty("--ax",ax+"px"); actEl.style.setProperty("--Fa",clamp(W*(narrow?.1:.052),36,84)+"px");
@@ -791,10 +794,11 @@ function layout(){
     L.frames=[[0,{x:dx,y:dy,r:ang,s:1,o:.9}],[a,{x:dx,y:dy,r:ang,s:1,o:.9}],[a+.1,{x:dx,y:dy,r:ang+dir*(34+i*7),s:1.08,o:.75}],[a+.2,{x:dx+dir*W*.16,y:dy-H*.12*(i%3-1),r:ang+dir*(120+i*14),s:1.5,o:0}],[1,{x:dx,y:dy,r:ang,s:1,o:0}]];
     const D=dots[ch],R=gl.r*1.5; D.el.style.width=D.el.style.height=2*R*k+"px"; D.ox=D.oy=R*k;
     const [bx,by,bt]=bullet[i], sC=dotD/(2*gl.r*k), sE=(F*.092)/(2*gl.r*k), last=ch==="i";
-    const dA=.74+i*.01; D.rad=gl.r*k;
+    const j=i<LAST?i:i-1, w0=.766+j*.012, w1=w0+.048, dA=last?.74+i*.01:Math.min(.74+i*.01,w0-.008); D.rad=gl.r*k;
+    if(!last){PJ0[i]=w0+.004; PJW[i]=w1-w0-.014}
     D.frames=[[0,{x:dx,y:dy,r:ang,s:1,o:1}],[.35+i*.02,{x:dx,y:dy,r:ang,s:1,o:1}],[bt+.035,{x:bx,y:by,r:0,s:sC,o:1},back],[dA,{x:bx,y:by,r:0,s:sC,o:1}]]
       .concat(last?[[.875,{x:BRX,y:BRY,r:0,s:BRD/(2*gl.r*k),o:1}],[.965,{x:dotX,y:dotY,r:0,s:sE,o:1},softBack],[1,{x:dotX,y:dotY,r:0,s:sE,o:1}]]
-                  :[[.80,{x:lerp(bx,dotX,.3),y:lerp(by,dotY,.3)-H*.07,r:0,s:sC*2.6,o:1},easeOut],[.868,{x:lerp(bx,dotX,.62),y:lerp(by,dotY,.62)-H*.1,r:0,s:0,o:1}],[.872,{x:dotX,y:dotY,r:0,s:0,o:0}]]);
+                  :[[w0,{x:bx,y:by-H*.012,r:0,s:sC*1.18,o:1},easeOut],[w1,{x:bx+(j-2)*W*.006,y:by-H*.05,r:0,s:0,o:1},t=>t*t*(3-2*t)],[w1+.002,{x:bx+(j-2)*W*.006,y:by-H*.05,r:0,s:0,o:0}]]);
   });
 
   { /* re-key the last dot from story position to scroll position, then add its stops inside the held beats */
@@ -809,6 +813,47 @@ function layout(){
   buildParticles(narrow);
   if(dIdx!=null){fillDetail(dIdx);measureDetail()}
   render(cur);
+}
+
+
+/* ---------- QDSAC: the three clouds turn into three words ----------
+   Every word is a halftone made of the same dots the clouds are made of. In the QDSAC stop each
+   dot leaves its cloud on a curved path and settles into a letter; leaving, they go back. */
+function layoutQd(narrow,clubBottom){
+  const dpr=Math.min(2,devicePixelRatio||1); qdCv.width=W*dpr; qdCv.height=H*dpr; qdCv.style.width=W+"px"; qdCv.style.height=H+"px"; qdC.setTransform(dpr,0,0,dpr,0,0);
+  let items;
+  if(!narrow) items=[{t:"understand",cx:W*.745,by:H*.29,w:W*.34,c:1},{t:"use",cx:W*.855,by:H*.565,w:W*.15,c:0},{t:"build",cx:W*.6,by:H*.85,w:W*.24,c:2}];
+  else { const top=clubBottom+H*.035, bot=H-H*.035, rh=bot-top, fs=Math.min(W*.16,rh*.34);
+    items=[{t:"understand",cx:W*.42,by:top+fs*.95,w:Math.min(W*.66,fs*4.6),c:1},{t:"use",cx:W*.24,by:top+fs*2.05,w:Math.min(W*.24,fs*1.55),c:0},{t:"build",cx:W*.66,by:top+fs*2.3,w:Math.min(W*.36,fs*2.3),c:2}]; }
+  const o=document.createElement("canvas"); o.width=Math.ceil(W); o.height=Math.ceil(H); const g=o.getContext("2d"); g.fillStyle="#000";
+  for(const it of items){ let fs=200; g.font=`400 ${fs}px "Scory Serif"`; fs*=it.w/g.measureText(it.t).width; g.font=`400 ${fs}px "Scory Serif"`; it.fs=fs;
+    g.fillText(it.t,it.cx-g.measureText(it.t).width/2,it.by); }
+  const st=narrow?5:6, d=g.getImageData(0,0,o.width,o.height).data, R=rng(61), cells=[[],[],[]];
+  for(let y=0;y+st<=o.height;y+=st)for(let x=0;x+st<=o.width;x+=st){ let a=0,n=0; for(let yy=0;yy<st;yy+=2)for(let xx=0;xx<st;xx+=2){a+=d[((y+yy)*o.width+(x+xx))*4+3];n++}
+    a/=n*255; if(a<.06)continue;
+    let best=0,bd=1e9; items.forEach((it,k)=>{const dd=Math.abs(it.cx-x)+Math.abs(it.by-it.fs*.35-y); if(dd<bd){bd=dd;best=k}});
+    cells[best].push([x+st/2,y+st/2,st*.5*Math.sqrt(a)]); }
+  QDP=[];
+  items.forEach((it,k)=>{ const src=(clouds[it.c].el._dots||[]).slice(); for(let i=src.length-1;i>0;i--){const j=Math.floor(R()*(i+1));[src[i],src[j]]=[src[j],src[i]]}
+    if(!src.length)return;
+    cells[k].forEach((cl,i)=>{const sd=src[i%src.length]; QDP.push({c:it.c,sx:sd[0],sy:sd[1],sr:sd[2],tx:cl[0],ty:cl[1],tr:cl[2],d:R()*.38,bend:(R()-.5)*.9})}); });
+  qdDirty=true;
+}
+function qdMix(s){return sstep(SB+.006,SB+.072,s)*(1-sstep(S2-.062,S2-.006,s))}
+function drawQd(s){
+  if(qdM<=0){ if(qdDirty){qdC.clearRect(0,0,W,H);qdDirty=false} return }
+  qdC.clearRect(0,0,W,H); qdDirty=true;
+  const cp=clouds.map(c=>{const v=sample(c,s);return [v.x-mx*c.dp,v.y-my*c.dp,v.o??1]});
+  qdC.fillStyle="rgb(246,241,228)";
+  const settled=new Path2D(); let any=false;
+  for(const q of QDP){
+    const u=reduce?(qdM>.5?1:0):clamp((qdM-q.d)/.6,0,1); if(u<=0)continue;
+    if(u>=1){settled.moveTo(q.tx+q.tr,q.ty);settled.arc(q.tx,q.ty,q.tr,0,6.283);any=true;continue}
+    const C=cp[q.c], e=ease(u), pt=bez(C[0]+q.sx,C[1]+q.sy,q.tx,q.ty,q.bend,e);
+    qdC.globalAlpha=lerp(.8*C[2],.7,e); qdC.beginPath(); qdC.arc(pt[0],pt[1],Math.max(.3,lerp(q.sr,q.tr,e)),0,6.283); qdC.fill();
+  }
+  if(any){qdC.globalAlpha=.7; qdC.fill(settled)}
+  qdC.globalAlpha=1;
 }
 
 /* ---------- sky, particles, pointer ---------- */
@@ -835,7 +880,7 @@ function buildParticles(narrow){
   const per=narrow?60:115, r=rng(77); PT=[];
   ORDER.forEach((ch,i)=>{for(let n=0;n<per;n++){const a=r()*6.283,rad=Math.sqrt(r())*.82;
     PT.push({i,ox:Math.cos(a)*rad,oy:Math.sin(a)*rad,c:Math.floor(r()*3),cu:.5+(r()-.5)*.56,cv:.52+(r()-.5)*.3,d:r()*1.25,du:.85+r()*.55,bend:(r()-.5)*.7,
-      sx:r(),sy:Math.pow(r(),1.5)*.8,ss:.5+r()*1.2,ph:r()*6.283,sp:.5+r()*1.7,pj:.775+r()*.05,pd:.03+r()*.02,per});}});
+      sx:r(),sy:Math.pow(r(),1.5)*.8,ss:.5+r()*1.2,ph:r()*6.283,sp:.5+r()*1.7,pj:(PJ0[i]??.775)+r()*(PJW[i]??.05),pd:.03+r()*.02,per});}});
   for(const q of PT){ if(q.i===LAST)continue; const v=sample(dots[ORDER[q.i]],q.pj), rr=dots[ORDER[q.i]].rad*(v.s??1); q.x0=v.x+q.ox*rr; q.y0=v.y+q.oy*rr; }
   const dpr=1; fx.width=W*dpr; fx.height=H*dpr; fx.style.width=W+"px"; fx.style.height=H+"px"; fc.setTransform(dpr,0,0,dpr,0,0);
 }
@@ -877,11 +922,14 @@ document.addEventListener("pointerleave",()=>{ptx=pty=-9999;mxT=myT=0});
 const HOLD_P=.875,S1=.565,SB=.659,S2=.78,SA=.888;
 /* the page scrolls through r (0..1). r maps onto the story's own scroll s, which waits at SH
    while the recognition belt runs on its own progress q */
-const BASEV=1015, SH=SA+.004; let TOTV=BASEV+480;
-function recomputeMap(){TOTV=BASEV+RV;document.getElementById("track").style.height=(TOTV+100)+"vh"}
-const sOfR=r=>{const v=r*TOTV,h=SH*BASEV;return v<=h?v/BASEV:v<=h+RV?SH:(v-RV)/BASEV};
-const qOfR=r=>(r*TOTV-SH*BASEV)/RV;
-const rOfS=s=>s<SH?s*BASEV/TOTV:(s*BASEV+RV)/TOTV;
+const BASEV=1015, SH=SA+.004, QK=1.35, AK=2.4;
+/* vh of page scroll per unit of s: 1 everywhere, QK inside the QDSAC stop, AK across Activity */
+const VSB=SB*BASEV, VS2=VSB+(S2-SB)*BASEV*QK, VSH=VS2+(SH-S2)*BASEV*AK; let TOTV=VSH+480+(1-SH)*BASEV;
+function recomputeMap(){TOTV=VSH+RV+(1-SH)*BASEV;document.getElementById("track").style.height=(TOTV+100)+"vh"}
+const vOfS=s=>s<=SB?s*BASEV:s<=S2?VSB+(s-SB)*BASEV*QK:s<=SH?VS2+(s-S2)*BASEV*AK:VSH+(s-SH)*BASEV;
+const sOfR=r=>{const v=r*TOTV;return v<=VSB?v/BASEV:v<=VS2?SB+(v-VSB)/(BASEV*QK):v<=VSH?S2+(v-VS2)/(BASEV*AK):v<=VSH+RV?SH:SH+(v-VSH-RV)/BASEV};
+const qOfR=r=>(r*TOTV-VSH)/RV;
+const rOfS=s=>(s<SH?vOfS(s):vOfS(s)+RV)/TOTV;
 const storyP=s=>s<=S1?s/S1*HOLD_P:s<=SA?HOLD_P:HOLD_P+(s-SA)/(1-SA)*(1-HOLD_P);
 const sOf=p=>p<=HOLD_P?p/HOLD_P*S1:SA+(p-HOLD_P)/(1-HOLD_P)*(1-SA);
 const skyP=(s,p)=>s<S2?p:Math.max(p,HOLD_P+.06*sstep(S2,S2+(SA-S2)*.35,s));
@@ -892,9 +940,10 @@ function sample(t,p){
 }
 function render(s){
   const p=storyP(s); sky(skyP(s,p)); pushActive=false; renderAct(s); renderRec();
+  qdM=qdMix(s); for(const c of clouds)c.om=1-.55*qdM;
   if(dMix!==lastDM){fx.style.opacity=(1-dMix).toFixed(3);navEl.style.opacity=(1-dMix).toFixed(3);navEl.style.visibility=dMix>.98?"hidden":"visible";navEl.style.pointerEvents=dMix>.3?"none":"auto";lastDM=dMix}
   for(const t of T){ if(!t.frames.length)continue; const v=sample(t,t.byS?s:p); let o=v.o??1, rot=v.r||0;
-    if(t.fade)o*=1-dMix;
+    if(t.fade)o*=1-dMix; if(t.om!=null)o*=t.om;
     const h=v.h||0; let x=v.x-mx*t.dp, y=v.y-my*t.dp, sc=(v.s??1)*(1+h*.035);
     if(t.dot===LAST&&recMix>0){const e=ease(recMix); x=lerp(x,RCX,e); y=lerp(y,RCY,e); sc=lerp(sc,RCD/(2*t.rad),e); o=lerp(o,1,e)}
     if(t.dot!=null){
@@ -914,6 +963,7 @@ function render(s){
     const os=o.toFixed(3); if(os!==t.lo){t.el.style.opacity=os;t.lo=os}
     if(t.sh&&h!==t.lh){t.lh=h;const d=7+h*46, q=rot*Math.PI/180; t.sh.style.transform=`translate(${(d*Math.sin(q)).toFixed(1)}px,${(d*Math.cos(q)).toFixed(1)}px) scale(${(1+h*.07).toFixed(3)})`; t.sh.style.opacity=(.4-h*.22).toFixed(3)}
   }
+  drawQd(s);
 }
 let cur=0,target=0,rT=0,rC=0,lastDM=-1,ptrMoved=0; const navEl=document.getElementById("nav");
 
@@ -991,7 +1041,7 @@ function tick(now){
   requestAnimationFrame(tick);
 }
 addEventListener("scroll",readScroll,{passive:true});
-document.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();closeDetail();const max=document.documentElement.scrollHeight-innerHeight;const g=a.dataset.go,m={top:0,about:sOf(.31),work:sOf(.67),club:(SB+S2)/2+.01,act:S2+(SA-S2)*.42,contact:1};scrollTo({top:max*(g==="rec"?(SH*BASEV+RV*.06)/TOTV:rOfS(m[g])),behavior:reduce?"auto":"smooth"})}));
+document.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();closeDetail();const max=document.documentElement.scrollHeight-innerHeight;const g=a.dataset.go,m={top:0,about:sOf(.31),work:sOf(.67),club:(SB+S2)/2+.01,act:S2+(SA-S2)*.42,contact:1};scrollTo({top:max*(g==="rec"?(VSH+RV*.06)/TOTV:rOfS(m[g])),behavior:reduce?"auto":"smooth"})}));
 let rz; addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{layout();readScroll()},120)});
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>{
   layout();readScroll();rC=rT;cur=sOfR(rC);recQ=qOfR(rC);
@@ -1000,7 +1050,7 @@ let rz; addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{layou
 window.__detail=i=>{if(i==null)closeDetail();else openDetail(i)};
 window.__seek=s=>{intro.on=false;intro.m=[1,1,1,1,1,1];stage.classList.remove("intro");cur=target=s;rT=rC=rOfS(s);recQ=qOfR(rC);lastSky=-9;render(s);const p=storyP(s);if(p>.76)drawParticles(p,performance.now());else fc.clearRect(0,0,W,H)};
 window.__seekP=p=>__seek(sOf(p));
-window.__seekQ=q=>{intro.on=false;intro.m=[1,1,1,1,1,1];stage.classList.remove("intro");rT=rC=(SH*BASEV+RV*q)/TOTV;cur=target=SH;recQ=q;lastSky=-9;render(cur);drawParticles(storyP(cur),performance.now())};
+window.__seekQ=q=>{intro.on=false;intro.m=[1,1,1,1,1,1];stage.classList.remove("intro");rT=rC=(VSH+RV*q)/TOTV;cur=target=SH;recQ=q;lastSky=-9;render(cur);drawParticles(storyP(cur),performance.now())};
 window.__intro=ms=>{intro.t0=performance.now()-ms};
 </script>
 </body>
