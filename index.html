@@ -777,9 +777,9 @@ function layout(){
   { const Fb=clamp(W*(narrow?.074:.036),25,54); b2El.style.setProperty("--Fb",Fb+"px"); b2El.style.transform="none";
     const b2y=H*.5-b2El.offsetHeight/2-H*.04, r0=b2El.getBoundingClientRect(), r1=b2El.querySelector(".slot").getBoundingClientRect();
     BRD=Fb*.3; BRX=ax+(r1.left-r0.left)-Fb*.37; BRY=b2y+(r1.top-r0.top)-Fb*.245;
-    { const e1=b2El.querySelector(".e1").getBoundingClientRect(), sp=Fb*.46; let x0=ax+(e1.right-r0.left)+Fb*.5, y0=BRY+(e1.top-r0.top);
-      if(x0+sp*4>W*.94){x0=BRX+Fb*.05; y0=b2y+b2El.offsetHeight+Fb*.55}
-      BROW=[0,1,2,3,4].map(j=>[x0+sp*j,y0]); }
+    /* the other five dots wait loose in the empty sky beside the sentence, not in a row after it */
+    if(!narrow) BROW=[[.6,.33],[.75,.25],[.88,.37],[.68,.5],[.83,.55]].map(([u,v])=>[W*u,H*v]);
+    else { const y0=b2y+b2El.offsetHeight+H*.05, y1=Math.max(y0+H*.08,H*.62); BROW=[[.18,0],[.46,.35],[.78,.05],[.32,1],[.64,.8]].map(([u,v])=>[W*u,lerp(y0,y1,v)]); }
     b2.frames=[[0,{x:ax,y:b2y+18,o:0}],[S1-.004,{x:ax,y:b2y+18,o:0}],[S1+.034,{x:ax,y:b2y,o:1},easeOut],[SB-.024,{x:ax,y:b2y,o:1}],[SB-.006,{x:ax,y:b2y-14,o:0}]];
     scrim.frames=[[0,{x:0,y:0,o:0}],[S1-.03,{x:0,y:0,o:0}],[S1+.02,{x:0,y:0,o:1}],[S2,{x:0,y:0,o:1}],[S2+.06,{x:0,y:0,o:0}]]; }
 
@@ -828,10 +828,10 @@ function layout(){
     D.byS=1; D.frames=f.slice(0,n-3).concat([[S1,atB],[SB-.03,atB],[SB+.035,Q],[S2,Q]],walk,[f[n-2],f[n-1]]); }
   /* the other five: fly from the cards on a curve, line up after "ships.", then crumble one by one into a crowd */
   ORDER.forEach((ch,i)=>{ if(i===LAST)return;
-    const D=dots[ch], gl=G[ch], j=i<LAST?i:i-1, P=BROW[j], sd=BRD*.8/(2*gl.r*k), f=D.frames.map(fr=>[sOf(fr[0]),fr[1],fr[2]]), A=f[f.length-1][1], t0=f[f.length-1][0], t1=S1-.002, seg=[];
+    const D=dots[ch], gl=G[ch], j=i<LAST?i:i-1, P=BROW[j], sd=BRD*1.05/(2*gl.r*k), f=D.frames.map(fr=>[sOf(fr[0]),fr[1],fr[2]]), A=f[f.length-1][1], t0=f[f.length-1][0], t1=S1-.002, seg=[];
     for(let m=1;m<=10;m++){const u=m/10, e=ease(u), pt=bez(A.x,A.y,P[0],P[1],(j%2?.16:-.12),e); seg.push([lerp(t0,t1,u),{x:pt[0],y:pt[1],r:0,s:lerp(A.s,sd,e),o:1},t=>t])}
     const cS=S1+.006+j*.009, cE=cS+.024, up={x:P[0],y:P[1]-H*.018,r:0,s:0};
-    D.byS=1; D.frames=f.concat(seg,[[cS,{x:P[0],y:P[1],r:0,s:sd,o:1}],[cS+.008,{x:P[0],y:P[1]-H*.004,r:0,s:sd*1.22,o:1},easeOut],[cE,{...up,o:1},t=>t*t*(3-2*t)],[cE+.001,{...up,o:0}]]);
+    D.byS=1; D.bob=1; D.frames=f.concat(seg,[[cS,{x:P[0],y:P[1],r:0,s:sd,o:1}],[cS+.008,{x:P[0],y:P[1]-H*.004,r:0,s:sd*1.22,o:1},easeOut],[cE,{...up,o:1},t=>t*t*(3-2*t)],[cE+.001,{...up,o:0}]]);
     PJ0[i]=cS+.004; PJW[i]=cE-cS-.01; });
   /* hero copy */
   hero.frames=[[0,{x:narrow?W*.06:W*.065,y:narrow?H*.12:H*.15,o:1}],[.05,{x:narrow?W*.06:W*.065,y:narrow?H*.12:H*.15,o:1}],[.13,{x:narrow?W*.06:W*.065,y:H*.1,o:0}]];
@@ -1000,6 +1000,7 @@ function render(s){
     }
     if(o<.004){ if(t.vis!==0){t.el.style.visibility="hidden";t.vis=0} continue }
     if(t.vis!==1){t.el.style.visibility="visible";t.vis=1}
+    if(t.bob&&s>S1-.03&&s<SB){ y+=Math.sin(performance.now()/950+t.dot*1.7)*3.2; x+=Math.cos(performance.now()/1300+t.dot)*1.6; pushActive=true }
     if(t.dot!=null){
       sc*=intro.m[t.dot];
       const dx=x-ptx, dy=y-pty, dist=Math.hypot(dx,dy), R=Math.max(90,t.rad*3.4); let tx=0,ty=0;
