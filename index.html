@@ -45,7 +45,7 @@ canvas.cloud{pointer-events:none}
 .spec b{display:block;font-weight:400;font-size:clamp(34px,6vw,92px);line-height:1;letter-spacing:-.02em;margin-top:.12em;color:transparent;-webkit-text-stroke:1px var(--ink)}
 .letter svg,.dot svg{display:block;overflow:visible}
 .letter{pointer-events:none}
-#letters{position:absolute;inset:0;z-index:20;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent var(--lt0,72px),#000 var(--lt1,162px));mask-image:linear-gradient(to bottom,transparent 0,transparent var(--lt0,72px),#000 var(--lt1,162px))}
+#letters{position:absolute;inset:0;z-index:8;pointer-events:none;-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent var(--lt0,72px),#000 var(--lt1,162px));mask-image:linear-gradient(to bottom,transparent 0,transparent var(--lt0,72px),#000 var(--lt1,162px))}
 .letter path{fill:none;stroke:var(--ink);stroke-width:var(--sw,2);stroke-linejoin:round;pointer-events:all;transition:stroke-width .3s}
 .letter path:hover{stroke-width:calc(var(--sw,2) * 2.4)}
 .dot{pointer-events:none}
@@ -418,7 +418,7 @@ const papers={
   grid: track(el("div","t paper",stage,30),22),
   trace:track(el("div","t paper",stage,31),26),
 };
-const lettersEl=el("div","",stage,20); lettersEl.id="letters";
+const lettersEl=el("div","",stage,8); lettersEl.id="letters"; /* under every paper, so the papers cover the outlines cleanly */
 const letters={},dots={};
 ORDER.forEach((ch,i)=>{
   const g=G[ch];
