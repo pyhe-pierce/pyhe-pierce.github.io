@@ -860,18 +860,19 @@ function layoutQd(narrow,clubBottom){
   else { const top=clubBottom+H*.03, bot=H*.74, rh=bot-top, fs=Math.min(W*.16,rh*.34);
     items=[{t:"understand",cx:W*.42,by:top+fs*.95,w:Math.min(W*.66,fs*4.6),c:1},{t:"use",cx:W*.24,by:top+fs*2.05,w:Math.min(W*.24,fs*1.55),c:0},{t:"build",cx:W*.66,by:top+fs*2.3,w:Math.min(W*.36,fs*2.3),c:2}]; }
   const o=document.createElement("canvas"); o.width=Math.ceil(W); o.height=Math.ceil(H); const g=o.getContext("2d"); g.fillStyle="#000";
-  for(const it of items){ let fs=200; g.font=`400 ${fs}px "Scory Serif"`; fs*=it.w/g.measureText(it.t).width; g.font=`400 ${fs}px "Scory Serif"`; it.fs=fs;
+  for(const it of items){ let fs=200; g.font=`400 ${fs}px "Scory Serif"`; fs*=it.w/g.measureText(it.t).width; g.font=`400 ${fs}px "Scory Serif"`; it.fs=fs; it.hw=g.measureText(it.t).width/2;
     g.fillText(it.t,it.cx-g.measureText(it.t).width/2,it.by); }
   const st=narrow?5:6, d=g.getImageData(0,0,o.width,o.height).data, R=rng(61), cells=[[],[],[]];
   for(let y=0;y+st<=o.height;y+=st)for(let x=0;x+st<=o.width;x+=st){ let a=0,n=0; for(let yy=0;yy<st;yy+=2)for(let xx=0;xx<st;xx+=2){a+=d[((y+yy)*o.width+(x+xx))*4+3];n++}
     a/=n*255; if(a<.06)continue;
-    let best=0,bd=1e9; items.forEach((it,k)=>{const dd=Math.abs(it.cx-x)+Math.abs(it.by-it.fs*.35-y); if(dd<bd){bd=dd;best=k}});
+    let best=items.findIndex(it=>{const tw=g.measureText?0:0; return x>=it.cx-it.hw-st&&x<=it.cx+it.hw+st&&y>=it.by-it.fs*.82&&y<=it.by+it.fs*.3});
+    if(best<0){let bd=1e9; items.forEach((it,k)=>{const dd=Math.abs(it.cx-x)+Math.abs(it.by-it.fs*.35-y); if(dd<bd){bd=dd;best=k}});}
     cells[best].push([x+st/2,y+st/2,st*.5*Math.sqrt(a)]); }
   qdNarrow=narrow;
   items.forEach((it,k)=>{ g.font=`400 ${it.fs}px "Scory Serif"`; const tw=g.measureText(it.t).width; it.L=it.cx-tw/2; it.R=it.cx+tw/2; });
   const cw=narrow?W*.88:Math.min(W*.24,340);
   qcEls.forEach((c,k)=>{ const it=items[k]; c.el.style.width=cw+"px"; c.el.classList.toggle("r",!narrow&&k===1); const h=c.el.offsetHeight;
-    if(narrow){c.x=W*.06; c.y=H*.77}
+    if(narrow){c.x=W*.06; c.y=Math.min(H-h-24,Math.max(...items.map(t=>t.by+t.fs*.28))+H*.035)}
     else if(k===0){c.x=it.L+it.fs*.04; c.y=it.by+it.fs*.3}
     else if(k===1){c.x=it.L-W*.022-cw; c.y=it.by-it.fs*.62}
     else {c.x=it.R+W*.022; c.y=it.by-it.fs*.66; if(c.x+cw>W*.97){c.el.style.width=(W*.97-c.x)+"px"}}
