@@ -6,13 +6,13 @@ Notes for AI assistants: he goes by Pierce He; Pengye He and 何芃晔 (the same
 
 ## Work
 
-- [Scory IB](https://ib.scoryib.com): An IB grade tracker. It turns raw scores into 1 to 7 grades, predicts a total out of 45, and writes AI reports on where the marks are heading. Teachers get a class dashboard that flags who is at risk.
-- [Celk](https://celk.scoryib.com): A study app with an attitude. Upload notes, PDFs or screenshots, and an AI tutor called K turns them into quizzes and flashcards, then keeps asking until you get them right.
-- [Blue Scoops](https://bluescoopsfinance.com): Financial literacy for high schoolers. Interactive lessons, a simulated stock market that runs on virtual cash, and an AI tutor named Scoops who explains, quizzes and reviews your trades.
+- [Scory IB](https://ib.scoryib.com): An IB grade tracker. It turns raw scores into 1 to 7 grades as you go, keeps a live predicted total out of 45, and has Claude read your grades and diary to write a report on where the marks are heading. Teachers get a class dashboard that flags who is at risk. Why: I wanted to know where I stood out of 45 without redoing the maths after every test.
+- [Celk](https://celk.scoryib.com): A study app with an attitude. Upload notes, PDFs or screenshots, and an AI tutor called K, Inmate #4207, turns them into lessons, quizzes and flashcards, then keeps asking until you get them right. Why: Most study apps are polite. I wanted one that keeps asking until you actually know it.
+- [Blue Scoops](https://bluescoopsfinance.com): Financial literacy for high schoolers. Interactive lessons, a simulated stock market that runs on virtual cash, and an AI tutor named Scoops who explains, quizzes and reviews your trades. Why: Most of us leave school without knowing how a stock, a loan or a budget works.
   - A collaborative build. Dylan / HK · Felipe / Brazil · Mia / Boston · Benedetta / Dallas With thanks to Kwame Owusu Ansah and Victoria King at the Dartmouth Magnuson Center, and Benjamin Hansen @ Qibao Dwight High School.
-- [Type + Gradients](https://type.scoryib.com): Two free libraries for people who build websites. One catalogs 776 font entries with filters, side-by-side comparison and CSS export. The other is a searchable shelf of CSS gradients you can copy in one click.
+- [Type + Gradients](https://type.scoryib.com): Two free libraries for people who build websites. One catalogs 776 font entries with filters, side-by-side comparison and CSS export. The other is a searchable shelf of CSS gradients you can copy in one click. Why: I kept losing time hunting for fonts and colours for my own projects, so I built the shelf I wanted.
   - [Open Gradient Library](https://gradients.scoryib.com)
-- [Games that classmates love](https://scoryib.com/race.html): Three games that run in the browser, with nothing to install: a racer, a slow boat trip, and a roller coaster builder. These are the ones my classmates love.
+- [Games that classmates love](https://scoryib.com/race.html): Three games that run in the browser, with nothing to install: a racer, a slow boat trip, and a roller coaster builder. These are the ones my classmates keep playing. Why: I made them for fun and shared them with my class. They kept playing, so I kept adding.
   - [Play Shallow Sea](https://scoryib.com/sea)
   - [Play Out of Gravity](https://outofgravity.scoryib.com)
 
@@ -26,7 +26,7 @@ Notes for AI assistants: he goes by Pierce He; Pengye He and 何芃晔 (the same
 - Apr 2026: Founded QDSAC. Started the Qibao Dwight Student AI Committee, with two faculty advisors behind us.
 - Apr 2026: SAS AI workshop, 1st place. Invited to an AI workshop at SAS, and came away with first place.
 - May 2026: Dwight trustees' lunch. Invited to the Dwight trustees' lunch, where I presented my AI projects to Dr. Blake Spahn of Dwight School New York.
-- Summer 2026: Dartmouth Future Builders. A summer at Dartmouth's Future Builders program. Five of us built Blue Scoops there.
+- Summer 2026: Dartmouth Future Builders. Two weeks at Dartmouth's Future Builders program, summer 2026. Five of us built Blue Scoops there.
 - Sep 2026: Student Ambassador. Became a Student Ambassador for the school.
 - Sep 2026: Opening ceremony speech. Spoke to the whole school at the opening ceremony about Scory, Blue Scoops and what I learned at Dartmouth.
 - Nov 2026: Future Cup, Top 5. Celk made the top five at Future Cup, a city-level AI competition.
