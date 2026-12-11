@@ -723,7 +723,7 @@ function setLang(n,zh){
 }
 
 /* ---------- layout: everything that depends on the viewport ---------- */
-let W,H,K=1,ROW=[],CDIM=[],PT=[],PJ0=[],PJW=[],BROW=[],FAR=1,CLX=0,CLY=0,CLD=10,BRX=0,BRY=0,BRD=10,B2Y=0,B2A=0,B2U=0;
+let W,H,K=1,ROW=[],CDIM=[],PT=[],PJ0=[],PJW=[],BROW=[],FAR=1,CLX=0,CLY=0,CLD=10,BRX=0,BRY=0,BRD=10,B2Y=0,B2A=0,B2U=0,BRG=null;
 const LAST=ORDER.indexOf("i");
 function layout(){
   W=stage.clientWidth; H=stage.clientHeight;
@@ -808,9 +808,12 @@ function layout(){
   { const Fc=clamp(W*(narrow?.1:.052),36,84); /* same size as the other section titles */ clubEl.style.setProperty("--Fc",Fc+"px"); clubEl.style.transform="none";
     const qx=narrow?W*.06:W*.065, qy=narrow?H*.085:H*.12, sl=clubEl.querySelector(".slot"), r0=clubEl.getBoundingClientRect(), r1=sl.getBoundingClientRect();
     CLD=Fc*.3; CLX=qx+(r1.left-r0.left)-Fc*.29; CLY=qy+(r1.top-r0.top)-Fc*.245; club.ox=0; club.oy=0;
-    club.frames=[[0,{x:qx,y:qy+22,o:0}],[SB+.004,{x:qx,y:qy+22,o:0}],[SB+.05,{x:qx,y:qy,o:1},easeOut],[S2-.03,{x:qx,y:qy,o:1}],[S2+.008,{x:qx,y:qy-16,o:0}]];
-    { const bx=b2.ax, yA=B2Y+B2A, yU=B2Y-B2U, yQ=CLY-(BRY-B2Y);
-      b2.frames=[[0,{x:bx,y:yA+18,o:0}],[S1-.004,{x:bx,y:yA+18,o:0}],[S1+.03,{x:bx,y:yA,o:1},easeOut],[SB-.03,{x:bx,y:yU,o:1},ease],[SB-.008,{x:bx,y:lerp(yU,yQ,.42),o:1},ease],[SB+.035,{x:bx,y:yQ,o:0},easeOut]]; }
+    club.frames=[[0,{x:qx,y:qy+22,o:0}],[SB+.008,{x:qx,y:qy+22,o:0}],[SB+.052,{x:qx,y:qy,o:1},easeOut],[S2-.03,{x:qx,y:qy,o:1}],[S2+.008,{x:qx,y:qy-16,o:0}]];
+    { /* one unbroken rise from low under the sky dots to the QDSAC title, paced by actual scroll distance (not by s, whose pace changes at SB) */
+      const bx=b2.ax, yA=B2Y+B2A+18, yQ=CLY-(BRY-B2Y), t0=S1-.004, t1=SB+.035, v0=vOfS(t0), v1=vOfS(t1), lin=t=>t;
+      BRG=s=>{const u=clamp((vOfS(s)-v0)/(v1-v0),0,1), e=.5-.5*Math.cos(Math.PI*u); return {e, y:lerp(yA,yQ,e), dy:lerp(yA,yQ,e)-B2Y, o:sstep(S1-.004,S1+.03,s)*(1-sstep(SB-.026,SB+.006,s))}};
+      const fr=[[0,{x:bx,y:yA,o:0}]]; for(let m=0;m<=28;m++){const ss=sOfV(lerp(v0,v1,m/28)), g=BRG(ss); fr.push([ss,{x:bx,y:g.y,o:g.o},lin])}
+      b2.frames=fr; }
     layoutQd(narrow,qy+clubEl.offsetHeight); }
   { /* Activity: stars across the night sky, joined in time order */
     const ax=narrow?W*.06:W*.065, n=ACT.length, span=SA-S2;
@@ -848,8 +851,10 @@ function layout(){
   { /* re-key the last dot from story position to scroll position, then add its stops inside the held beats */
     const D=dots[ORDER[LAST]], gl=G[ORDER[LAST]], f=D.frames.map(fr=>[sOf(fr[0]),fr[1],fr[2]]), n=f.length, sQ=CLD/(2*gl.r*k), atB=f[n-3][1], Q={x:CLX,y:CLY,r:0,s:sQ,o:1};
     const sStar=13/(2*gl.r*k), lastP=ACTP[ACTP.length-1], park={x:lastP[0],y:lastP[1],r:0,s:sStar,o:1}, gone={...park,o:0}, sp=SA-S2, walk=[[S2+sp*.12,park],[S2+sp*.2,gone],[SA-.012,gone],[SA-.004,park]];
-    const atA={...atB,y:atB.y+B2A}, atU={...atB,y:atB.y-B2U}, atM={x:lerp(atU.x,Q.x,.42),y:lerp(atU.y,Q.y,.42),r:0,s:lerp(atU.s,Q.s,.42),o:1};
-    D.byS=1; D.frames=f.slice(0,n-4).concat([[f[n-4][0],f[n-4][1],f[n-4][2]],[S1,atA,f[n-3][2]],[S1+.03,atA],[SB-.03,atU,ease],[SB-.008,atM,ease],[SB+.035,Q,easeOut],[S2,Q]],walk,[f[n-2],f[n-1]]); }
+    /* from S1 it rides the sentence's curve: same rise, and it grows/slides into the slot of the QDSAC title */
+    const ride=ss=>{const g=BRG(ss); return {x:lerp(atB.x,Q.x,g.e),y:atB.y+g.dy,r:0,s:lerp(atB.s,Q.s,g.e),o:1}}, lin=t=>t, v0=vOfS(S1), v1=vOfS(SB+.035), fr=[];
+    for(let m=1;m<=26;m++)fr.push([sOfV(lerp(v0,v1,m/26)),ride(sOfV(lerp(v0,v1,m/26))),lin]);
+    D.byS=1; D.frames=f.slice(0,n-3).concat([[S1,ride(S1)]],fr,[[S2,Q]],walk,[f[n-2],f[n-1]]); }
   /* the other five: fly from the cards on a curve, line up after "ships.", then crumble one by one into a crowd */
   ORDER.forEach((ch,i)=>{ if(i===LAST)return;
     const D=dots[ch], gl=G[ch], j=i<LAST?i:i-1, P=BROW[j], sd=BRD*1.05/(2*gl.r*k), f=D.frames.map(fr=>[sOf(fr[0]),fr[1],fr[2]]), A=f[f.length-1][1], t0=f[f.length-1][0], t1=S1-.002, seg=[];
