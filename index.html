@@ -83,37 +83,37 @@ canvas.cloud{pointer-events:none}
 #detail button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1px;font-size:clamp(14px,1.1vw,17px)}
 #detail button:hover{text-decoration-thickness:2px}
 #detail .topbar{display:flex;gap:1.9em;align-self:flex-start}
-#detail .idx{margin-top:clamp(16px,4vh,40px);font-size:13px;letter-spacing:.1em;opacity:.6}
+#detail .idx{margin-top:clamp(16px,4vh,40px);font-size:12px;letter-spacing:.1em;opacity:.62}
 #detail h2{font-weight:400;font-size:var(--Ft);line-height:.98;letter-spacing:-.03em;margin-top:.14em;padding-left:.46em}
 #detail .slot{display:inline-block;width:0;height:0;vertical-align:baseline}
 #detail .lead{font-size:clamp(18px,1.6vw,24px);line-height:1.4;max-width:27em;margin-top:.9em}
 #detail dl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(14px,2.6vw,40px);margin-top:clamp(22px,4.5vh,48px);max-width:58rem}
-#detail dt{font-size:12px;letter-spacing:.1em;text-transform:uppercase;opacity:.6}
+#detail dt{font-size:12px;letter-spacing:.1em;opacity:.62;text-transform:uppercase}
 #detail dd{font-size:clamp(15px,1.25vw,18px);line-height:1.36;margin-top:.35em}
 #detail .credit{margin-top:clamp(16px,3vh,30px);font-size:clamp(13px,1.05vw,16px);line-height:1.45;opacity:.78;max-width:46rem}
 #detail .credit p+p{margin-top:.3em}
 #club{width:min(88vw,31rem);color:var(--fg)}
-#club .kick{font-size:13px;letter-spacing:.1em;opacity:.65}
-#club h2{font-weight:400;font-size:var(--Fc);line-height:.98;letter-spacing:-.03em;margin-top:.12em;padding-left:.46em;white-space:nowrap}
+#club .kick{font-size:12px;letter-spacing:.1em;opacity:.62}
+#club h2{font-weight:400;font-size:var(--Fc);line-height:1;letter-spacing:-.03em;margin-top:.14em;padding-left:.46em;white-space:nowrap}
 #club .slot{display:inline-block;width:0;height:0;vertical-align:baseline}
-#club .lead{font-size:clamp(16px,1.4vw,20px);line-height:1.4;max-width:27em;margin-top:.85em}
+#club .lead{font-size:clamp(15px,1.3vw,19px);line-height:1.4;opacity:.82;margin-top:.55em;max-width:27em}
 #club dl.role{display:block;margin-top:1.1em}
 #club dl.role dd{margin-top:.25em}
 .qcap{position:absolute;left:0;top:0;z-index:36;color:var(--fg);font-size:clamp(14px,1.05vw,16px);line-height:1.45;pointer-events:none;visibility:hidden}
-.qcap b{display:block;font-weight:400;font-size:12px;letter-spacing:.1em;text-transform:uppercase;opacity:.65;margin-bottom:.35em}
+.qcap b{display:block;font-weight:400;font-size:12px;letter-spacing:.1em;opacity:.62;text-transform:uppercase;margin-bottom:.35em}
 .qcap.r{text-align:right}
 #qdw{position:absolute;left:0;top:0;pointer-events:none}
 #club dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(12px,2.2vw,30px) clamp(16px,3vw,48px);margin-top:clamp(18px,4vh,42px)}
-#club dt{font-size:12px;letter-spacing:.1em;text-transform:uppercase;opacity:.65}
+#club dt{font-size:12px;letter-spacing:.1em;opacity:.62;text-transform:uppercase}
 #club dd{font-size:clamp(14px,1.2vw,18px);line-height:1.36;margin-top:.3em}
 #club .btn{display:inline-block;margin-top:clamp(18px,4vh,40px);padding:.72em 1.3em;border-radius:999px;background:var(--fg);color:var(--ink);text-decoration:none;font-size:clamp(15px,1.2vw,18px);transition:transform .25s cubic-bezier(.2,.9,.25,1.3)}
 #club .btn:hover{transform:translateY(-2px)}
 @media (max-width:700px){#club dl{grid-template-columns:1fr;gap:10px}}
 #act{position:absolute;inset:0;z-index:37;pointer-events:none;visibility:hidden;color:var(--fg)}
 #act .head{position:absolute;left:var(--ax);top:var(--hy);opacity:var(--lt,1)}
-#act .kick{font-size:13px;letter-spacing:.1em;opacity:.65}
+#act .kick{font-size:12px;letter-spacing:.1em;opacity:.62}
 #act h2{font-weight:400;font-size:var(--Fa);line-height:1;letter-spacing:-.03em;margin-top:.14em}
-#act .sub{font-size:clamp(15px,1.3vw,19px);opacity:.8;margin-top:.5em;max-width:26em;line-height:1.35}
+#act .sub{font-size:clamp(15px,1.3vw,19px);line-height:1.4;opacity:.82;margin-top:.55em;max-width:26em}
 #act svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #act svg path{fill:none;stroke:var(--fg);stroke-opacity:.45;stroke-width:1}
 #act .star{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;outline:none}
@@ -128,7 +128,7 @@ canvas.cloud{pointer-events:none}
 #act .lab span{display:block;font-size:clamp(14px,1.08vw,16.5px);line-height:1.22;margin-top:.22em}
 #act .star:hover .lab span{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
 #act .cap{position:absolute;left:var(--ax);top:var(--cy);width:min(88vw,36rem);opacity:var(--lt,1)}
-#act .cap b{display:block;font-weight:400;font-size:12px;letter-spacing:.1em;text-transform:uppercase;opacity:.65}
+#act .cap b{display:block;font-weight:400;font-size:12px;letter-spacing:.1em;opacity:.62;text-transform:uppercase}
 #act .cap p{font-size:clamp(17px,1.65vw,24px);line-height:1.34;margin-top:.35em}
 #act .cap.swap>b,#act .cap.swap>p{animation:capin .45s ease both}
 #act .cap .hint{display:block;font-style:normal;font-size:13px;opacity:.55;margin-top:.7em}
@@ -189,10 +189,10 @@ canvas.cloud{pointer-events:none}
 @media (max-width:520px){#detail dl>div{grid-template-columns:1fr;gap:.25em}}
 #rec{position:absolute;inset:0;z-index:62;pointer-events:none;visibility:hidden;color:var(--fg)}
 #rec .head{position:absolute;left:var(--rx);top:var(--ry);width:min(88vw,42rem);z-index:7}
-#rec .kick{font-size:13px;letter-spacing:.1em;opacity:.65}
+#rec .kick{font-size:12px;letter-spacing:.1em;opacity:.62}
 #rec h2{font-weight:400;font-size:var(--Fr);line-height:1;letter-spacing:-.03em;margin-top:.14em;padding-left:.46em;white-space:nowrap}
 #rec .slot{display:inline-block;width:0;height:0;vertical-align:baseline}
-#rec .sub{font-size:clamp(14.5px,1.22vw,18px);opacity:.8;margin-top:.45em;max-width:34em;line-height:1.36}
+#rec .sub{font-size:clamp(15px,1.3vw,19px);line-height:1.4;opacity:.82;margin-top:.55em;max-width:34em}
 #rec svg.line{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
 #rec svg.line.back-line{z-index:1}
 #rec svg.line.back-line path{fill:none;stroke:var(--fg);stroke-opacity:.26;stroke-width:.8}
@@ -792,7 +792,7 @@ function layout(){
     scrim.frames=[[0,{x:0,y:0,o:0}],[S1-.03,{x:0,y:0,o:0}],[S1+.02,{x:0,y:0,o:1}],[S2,{x:0,y:0,o:1}],[S2+.06,{x:0,y:0,o:0}]]; }
 
   /* QDSAC page: sits in the held stop; the last dot parks in front of its title */
-  { const Fc=clamp(W*(narrow?.135:.088),44,132); clubEl.style.setProperty("--Fc",Fc+"px"); clubEl.style.transform="none";
+  { const Fc=clamp(W*(narrow?.1:.052),36,84); /* same size as the other section titles */ clubEl.style.setProperty("--Fc",Fc+"px"); clubEl.style.transform="none";
     const qx=narrow?W*.06:W*.065, qy=narrow?H*.085:H*.12, sl=clubEl.querySelector(".slot"), r0=clubEl.getBoundingClientRect(), r1=sl.getBoundingClientRect();
     CLD=Fc*.3; CLX=qx+(r1.left-r0.left)-Fc*.29; CLY=qy+(r1.top-r0.top)-Fc*.245; club.ox=0; club.oy=0;
     club.frames=[[0,{x:qx,y:qy+22,o:0}],[SB+.004,{x:qx,y:qy+22,o:0}],[SB+.05,{x:qx,y:qy,o:1},easeOut],[S2-.03,{x:qx,y:qy,o:1}],[S2+.008,{x:qx,y:qy-16,o:0}]];
