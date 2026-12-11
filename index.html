@@ -36,7 +36,7 @@
 html{background:#cfd2ee}
 body{font-family:"Scory Serif","Noto Serif SC",Georgia,serif;color:var(--ink);-webkit-font-smoothing:antialiased;overflow-x:hidden}
 #track{height:1115vh}
-#stage{position:fixed;inset:0;overflow:hidden;background:var(--sky);contain:strict;--fg:var(--ink);color:var(--fg)}
+#stage{position:fixed;left:0;right:0;top:0;height:100vh;height:100lvh;overflow:hidden;background:var(--sky);contain:strict;--fg:var(--ink);color:var(--fg)}
 .t{position:absolute;left:0;top:0;will-change:transform}
 canvas.cloud{pointer-events:none}
 .sh{position:absolute;inset:11% 6% 7%;background:rgba(28,24,64,.78);box-shadow:0 0 26px 16px rgba(28,24,64,.78);border-radius:14px;z-index:-1;will-change:transform;pointer-events:none}
@@ -127,6 +127,11 @@ canvas.cloud{pointer-events:none}
 #act .star:focus-visible .pt{outline:1.5px solid var(--fg);outline-offset:5px}
 #act .lab{position:absolute;left:-4px;width:var(--lw);opacity:var(--lt,1);transition:opacity .3s}
 #act .lab.up{bottom:16px}#act .lab.dn{top:16px}#act .lab.side{left:20px;top:-.95em}
+/* short phones: date and title share one line so nine stars still fit */
+#act.tight .lab.side{top:-.62em;white-space:nowrap}
+#act.tight .lab b,#act.tight .lab span{display:inline}
+#act.tight .lab b{margin-right:.6em}
+#act.tight .lab span{font-size:14px}
 #act .lab b{display:block;font-weight:400;font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;opacity:.68}
 #act .lab span{display:block;font-size:clamp(14px,1.08vw,16.5px);line-height:1.22;margin-top:.22em}
 #act .star:hover .lab span{text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px}
@@ -769,8 +774,11 @@ function layout(){
   }
 
   /* cards */
-  const cols=narrow?2:3, rowsN=narrow?3:2, cw=narrow?W*.445:Math.min(W*.275,430), ch=narrow?H*.228:Math.min(H*.3,300), g=U*.022;
-  const gx=W/2-(cols*cw+(cols-1)*g)/2, gy=H*(narrow?.53:.535)-(rowsN*ch+(rowsN-1)*g)/2;
+  const cols=narrow?2:3, rowsN=narrow?3:2, cw=narrow?W*.445:Math.min(W*.275,430), g=U*.022;
+  /* phones: the caption sits on the shared header line and the cards share out the height that is left */
+  const capY=H*.085, capH=capEl.offsetHeight||20;
+  let ch=narrow?Math.min(W*.6,(H*.935-(capY+capH+g*2.2)-(rowsN-1)*g-g*.8)/rowsN):Math.min(H*.3,300);
+  const gx=W/2-(cols*cw+(cols-1)*g)/2, gy=narrow?Math.max(capY+capH+g*2.2,H*.5-(rowsN*ch+(rowsN-1)*g)/2):H*.535-(rowsN*ch+(rowsN-1)*g)/2;
   const fills=["var(--paper)","var(--verm)","var(--paper)","var(--lilac)","var(--paper)","var(--paper)"], grids=[1,0,0,0,0,1];
   const rots=[-2.4,1.6,-1,2.1,-1.7,1.2].map(v=>narrow?v*.6:v);
   const Tsize=clamp(W*(narrow?.058:.026),20,40), pad=clamp(cw*.085,14,30), dotD=Tsize*.36, ind=dotD+Tsize*.3;
@@ -791,7 +799,7 @@ function layout(){
     bullet.push([cx+lx*Math.cos(q)-ly*Math.sin(q), cy+lx*Math.sin(q)+ly*Math.cos(q), a+.15]);
   });
 
-  cap.frames=[[0,{x:gx,y:gy-g*2.4,o:0}],[.5,{x:gx,y:gy-g*2.4+8,o:0}],[.56,{x:gx,y:gy-g*2.4,o:1},easeOut],[.69,{x:gx,y:gy-g*2.4,o:1}],[.71,{x:gx,y:gy-g*2.4-8,o:0}]]; cap.oy=capEl.offsetHeight;
+  {const cyy=narrow?capY+capH:gy-g*2.4; /* y is the caption's bottom edge (oy = its height) */ cap.frames=[[0,{x:gx,y:cyy,o:0}],[.5,{x:gx,y:cyy+8,o:0}],[.56,{x:gx,y:cyy,o:1},easeOut],[.69,{x:gx,y:cyy,o:1}],[.71,{x:gx,y:cyy-8,o:0}]];} cap.oy=capEl.offsetHeight;
   /* wordmark */
   const F=clamp(W*(narrow?.21:.17),60,270); markEl.style.setProperty("--F",F+"px"); markEl.style.transform="none";
   const mw=markEl.offsetWidth, mh=markEl.offsetHeight, mx=W/2, my=H*.46; mark.ox=mw/2;mark.oy=mh/2;
@@ -832,11 +840,14 @@ function layout(){
     actEl.style.setProperty("--hy",(narrow?H*.085:H*.12)+"px");
     const head=actEl.querySelector(".head"); const hb=(narrow?H*.085:H*.12)+head.offsetHeight;
     if(narrow){
-      const y0=hb+H*.035, cyH=H*.17, top=y0+cyH, step=(H*.94-top)/(n-1);
-      actEl.style.setProperty("--cy",y0+"px"); actEl.style.setProperty("--lw",(W*.7)+"px");
+      const y0=hb+H*.035; actEl.style.setProperty("--cy",y0+"px"); actEl.style.setProperty("--lw",(W*.7)+"px");
+      /* measure the tallest caption (with its hint) so the chain never runs under it */
+      const capM=actEl.querySelector(".cap"), cb=capM.querySelector("b"), cpp=capM.querySelector("p"), keep=[cb.innerHTML,cpp.innerHTML]; let capH=0;
+      ACT.forEach(a=>{cb.textContent=a[0]+" \u00b7 "+a[1]; cpp.textContent=a[2]; capH=Math.max(capH,capM.offsetHeight)}); cb.innerHTML=keep[0]; cpp.innerHTML=keep[1];
+      const top=y0+capH+Math.max(22,H*.03), step=(H*.955-top)/(n-1); actEl.classList.toggle("tight",step<50);
       ACTP=ACT.map((a,i)=>[W*(.1+(i%2?.035:0)+(i%3===2?.02:0)),top+step*i]);
     } else {
-      const ys=[.47,.62,.43,.64,.49,.6,.41,.6,.44], gap=.82/(n-1);
+      actEl.classList.remove("tight"); const ys=[.47,.62,.43,.64,.49,.6,.41,.6,.44], gap=.82/(n-1);
       actEl.style.setProperty("--cy",(H*.8)+"px"); actEl.style.setProperty("--lw",Math.min(W*gap-18,190)+"px");
       ACTP=ACT.map((a,i)=>[W*(.09+gap*i),H*ys[i]]);
     }
@@ -927,6 +938,7 @@ function renderQdCaps(s){
     const os=o.toFixed(3); if(os!==c.lo){c.el.style.opacity=os;c.lo=os} });
   const hl=qdNarrow?qdOut(s)*sstep(qdA(0),qdA(0)+.008,s):0; for(let k=0;k<3;k++)qdWA[k]=1-hl*(k===cur?0:.6);
 }
+const QB=[],QU=[];
 function drawQd(s){
   if(qdM<=0){ if(qdDirty){qdC.clearRect(0,0,W,H);qdDirty=false} return }
   qdC.clearRect(0,0,W,H); qdDirty=true;
@@ -936,9 +948,10 @@ function drawQd(s){
   for(const q of QDP){
     const u=reduce?(qdM>.5?1:0):clamp((qdM-q.d)/.6,0,1); if(u<=0)continue;
     if(u>=1){settled[q.w].moveTo(q.tx+q.tr,q.ty);settled[q.w].arc(q.tx,q.ty,q.tr,0,6.283);any[q.w]=1;continue}
-    const C=cp[q.c], e=ease(u), pt=bez(C[0]+q.sx,C[1]+q.sy,q.tx,q.ty,q.bend,e);
-    qdC.globalAlpha=lerp(.8*C[2],.7,e); qdC.beginPath(); qdC.arc(pt[0],pt[1],Math.max(.3,lerp(q.sr,q.tr,e)),0,6.283); qdC.fill();
+    const C=cp[q.c], e=ease(u), pt=bez(C[0]+q.sx,C[1]+q.sy,q.tx,q.ty,q.bend,e), r=Math.max(.3,lerp(q.sr,q.tr,e));
+    const k=Math.max(1,Math.min(12,Math.round(lerp(.8*C[2],.7,e)*15))); const P=QB[k]||(QB[k]=new Path2D()); P.moveTo(pt[0]+r,pt[1]); P.arc(pt[0],pt[1],r,0,6.283); QU[k]=1;
   }
+  for(let k=1;k<13;k++)if(QU[k]){qdC.globalAlpha=k/15; qdC.fill(QB[k]); QB[k]=null; QU[k]=0}
   for(let k=0;k<3;k++)if(any[k]){qdC.globalAlpha=.7*qdWA[k]; qdC.fill(settled[k])}
   qdC.globalAlpha=1;
 }
@@ -991,9 +1004,10 @@ function drawParticles(p,now,s){
       const u=(tau-q.d)/q.du, A=cp[q.c], ax=A.x+q.cu*CDIM[q.c][0], ay=A.y+q.cv*CDIM[q.c][1];
       if(u>=1){arrived[q.i]++;continue}
       const rad=dots[ORDER[q.i]].rad, bx=ROW[q.i][0]+q.ox*rad, by=ROW[q.i][1]+q.oy*rad, e=u<=0?0:ease(u), pt=bez(ax,ay,bx,by,q.bend,e);
-      const c=mix(STAR,INK,sstep(.25,.75,e)); fc.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${u<=0?.85:1})`;
-      fc.beginPath(); fc.arc(pt[0],pt[1],lerp(1.5,2.6,e),0,6.283); fc.fill();
+      const k=Math.round(sstep(.25,.75,e)*7)+(u<=0?8:0), P=IB[k]||(IB[k]=new Path2D()), r=lerp(1.5,2.6,e); P.moveTo(pt[0]+r,pt[1]); P.arc(pt[0],pt[1],r,0,6.283); IU[k]=1;
     }
+    /* one fill per colour step instead of one per particle (Safari pays per fill) */
+    for(let k=0;k<16;k++)if(IU[k]){const c=mix(STAR,INK,(k%8)/7); fc.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${k>7?.85:1})`; fc.fill(IB[k]); IB[k]=null; IU[k]=0}
     for(let i=0;i<6;i++)intro.m[i]=Math.pow(arrived[i]/PT[0].per,.6);
     if(tau>2.75){intro.on=false;intro.m=[1,1,1,1,1,1];stage.classList.remove("intro")}
     return;
@@ -1007,9 +1021,14 @@ function drawParticles(p,now,s){
         x=f*f*q.x0+2*f*e*kx+e*e*cx; y=f*f*q.y0+2*f*e*ky+e*e*cy+Math.sin(tw*q.sp+q.ph)*1.3*e; rad=lerp(2.2,q.cs,e); al=lerp(1,.86,e); }
       else if(u2<1){ const C=cpts[q.c], e=ease(u2), pt=bez(cx,cy,C[0]+q.cu*CDIM[q.c][0],C[1]+q.cv*CDIM[q.c][1],q.bend*.6,e); x=pt[0]; y=pt[1]; rad=lerp(q.cs,1.3,e); al=.86*(1-sstep(.6,1,u2)); }
       else { const u3=(s-q.st)/.02; if(u3<=0)continue; x=ex; y=ey; rad=q.ss; al=sstep(0,1,u3)*(.62+.38*Math.sin(tw*q.sp+q.ph)); } }
-    fc.fillStyle=`rgba(${c[0]},${c[1]},${c[2]},${al.toFixed(3)})`; fc.beginPath(); fc.arc(x,y,rad,0,6.283); fc.fill();
+    const k=Math.min(15,Math.round(al*15)); if(k<=0)continue; const P=PB[k]||(PB[k]=new Path2D()); P.moveTo(x+rad,y); P.arc(x,y,rad,0,6.283); PU[k]=1;
   }
+  /* batched by alpha: about 15 fills a frame instead of several hundred */
+  fc.fillStyle="rgb(255,246,224)";
+  for(let k=1;k<16;k++)if(PU[k]){fc.globalAlpha=k/15; fc.fill(PB[k]); PB[k]=null; PU[k]=0}
+  fc.globalAlpha=1;
 }
+const PB=[],PU=[],IB=[],IU=[];
 
 let mxT=0,myT=0,mx=0,my=0,ptx=-9999,pty=-9999,pushActive=false;
 addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return; mxT=e.clientX/W*2-1; myT=e.clientY/H*2-1; ptx=e.clientX; pty=e.clientY; ptrMoved=performance.now()},{passive:true});
@@ -1153,8 +1172,8 @@ document.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",e=>
 let rz,booted=false,lastRW=innerWidth,lastRH=innerHeight; const coarse=matchMedia("(pointer:coarse)").matches;
 addEventListener("resize",()=>{if(!booted)return;clearTimeout(rz);rz=setTimeout(()=>{
   /* on a phone the address bar sliding in and out only changes the height a little: keep the scene as it is, just re-read the scroll */
-  const barOnly=coarse&&innerWidth===lastRW&&Math.abs(innerHeight-lastRH)<innerHeight*.2;
-  if(!barOnly){layout();lastRW=innerWidth;lastRH=innerHeight}
+  /* the stage is sized to the large viewport, so a phone's address bar sliding leaves it alone; only a real size change re-lays the scene */
+  if(stage.clientWidth!==W||stage.clientHeight!==H)layout();
   readScroll()},120)});
 /* start as soon as fonts are in, but never wait on a slow font longer than ~1.8s: lay out with what we have, and re-lay once the font lands */
 const fontsIn=document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve();
