@@ -178,7 +178,7 @@ canvas.cloud{pointer-events:none}
 #mark{white-space:nowrap;font-size:var(--F);line-height:1;letter-spacing:-.03em}
 #mark .gap{display:inline-block;width:.236em;height:0;vertical-align:baseline}
 #colophon{font-size:clamp(13px,1.05vw,16px);opacity:.7;text-align:center;white-space:nowrap}
-#grain{position:absolute;inset:0;pointer-events:none;z-index:60}
+#grain{position:absolute;inset:0;pointer-events:none;z-index:3} /* film grain on the sky only; every sheet carries its own fiber, so it moves with the paper */
 @media (prefers-reduced-motion:reduce){#hint i{animation:none}}
 #detail dl{display:block!important;max-width:var(--tw,40rem)}
 #detail dl>div{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:1em;padding:.72em 0;border-top:1px solid rgba(22,22,29,.16)}
@@ -754,7 +754,7 @@ function layout(){
   for(const key in papers){
     const t=papers[key],[w,h,cx,cy,rot,fill,opts,dx,dy,dr,ex,ey,er]=P[key];
     t.el.style.width=w+"px";t.el.style.height=h+"px";
-    t.el.innerHTML=`<div class="sh"></div><div class="lift">`+paperSVG(Math.round(w),Math.round(h),key.length*13+key.charCodeAt(0),fill,opts)+(key==="trace"?`<div class="inner"><div class="spec">Scory Serif Regular 400<b>Pengye He</b></div></div>`:"")+`</div>`; shadowed(t);
+    t.el.innerHTML=`<div class="sh"></div><div class="lift">`+paperSVG(Math.round(w),Math.round(h),key.length*13+key.charCodeAt(0),fill,{...opts,fiber:true})+(key==="trace"?`<div class="inner"><div class="spec">Scory Serif Regular 400<b>Pengye He</b></div></div>`:"")+`</div>`; shadowed(t);
     t.ox=w/2;t.oy=h/2; const a=.09+stag[key];
     t.frames=[[0,{x:cx,y:cy,r:rot,o:1,h:0}],[a,{x:cx,y:cy,r:rot,o:1,h:0}],[a+.2,{x:cx+dx,y:cy+dy,r:rot+dr,o:1,h:1}],[.885+stag[key]*.5,{x:ex+(dx<0?-W*.7:W*.7),y:ey+H*.3,r:er+dr*.6,o:1,h:1}],[.96+stag[key]*.4,{x:ex,y:ey,r:er,o:1,h:0},softBack]];
   }
@@ -769,7 +769,7 @@ function layout(){
   cards.forEach((t,i)=>{
     const c=i%cols, r=Math.floor(i/cols), cx=gx+c*(cw+g)+cw/2+(r%2?g*.9:-g*.5), cy=gy+r*(ch+g)+ch/2+(c%2?g*.8:0), rot=rots[i];
     t.el.style.width=cw+"px";t.el.style.height=ch+"px";t.el.style.setProperty("--pad",pad+"px");t.el.style.setProperty("--T",Tsize+"px");t.el.style.setProperty("--ind",ind+"px");
-    t.el.querySelector(".bg").innerHTML=paperSVG(Math.round(cw),Math.round(ch),40+i*9,fills[i],{amp:Math.max(5,cw*.022),grid:grids[i]?Math.max(12,U*.022):0});
+    t.el.querySelector(".bg").innerHTML=paperSVG(Math.round(cw),Math.round(ch),40+i*9,fills[i],{amp:Math.max(5,cw*.022),grid:grids[i]?Math.max(12,U*.022):0,fiber:true});
     t.ox=cw/2;t.oy=ch/2;
     const a=.37+i*.018, b=.70+(5-i)*.01, side=(i%2?1:-1), rest={x:cx,y:cy,r:rot,s:1,o:1,h:0};
     t.frames=[[0,{x:cx-side*W*.2+W*1.1*(narrow?side:1),y:cy+H*.9,r:rot+side*38,s:1,o:1,h:1}],[a,{x:cx+W*(narrow?side*.9:.75),y:cy+H*.75,r:rot+side*34,s:1,o:1,h:1}],[a+.15,rest,back],
