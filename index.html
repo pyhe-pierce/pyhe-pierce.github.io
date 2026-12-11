@@ -63,7 +63,7 @@ canvas.cloud{pointer-events:none}
 #hero{max-width:min(86vw,36rem)}
 #hero h1{font-weight:400;font-size:clamp(46px,7.4vw,112px);line-height:.95;letter-spacing:-.035em}
 #hero p{margin-top:1.1em;font-size:clamp(16px,1.45vw,21px);line-height:1.4;max-width:21em}
-#nav{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:baseline;padding:clamp(18px,2.6vw,34px) clamp(20px,6vw,88px);font-size:clamp(14px,1.1vw,17px);z-index:70}
+#nav{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:baseline;padding:clamp(18px,2.6vw,34px) 6.5vw;font-size:clamp(14px,1.1vw,17px);z-index:70}
 #nav span+span{margin-left:1.6em}
 #hint{font-size:13px;letter-spacing:.08em;display:flex;align-items:center;gap:.8em}
 #hint i{display:block;width:1px;height:34px;background:var(--ink);transform-origin:top;animation:drip 2.2s cubic-bezier(.6,0,.2,1) infinite}
@@ -171,6 +171,7 @@ canvas.cloud{pointer-events:none}
 #nav a[data-go]::after{content:"";position:absolute;left:50%;top:calc(100% + 6px);width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:currentColor;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
 #nav a.on::after{transform:scale(1)}
 #nav a+a,#nav a+span,#nav span+a{margin-left:1.6em}
+@media (max-aspect-ratio:85/100){#nav{padding-left:6vw;padding-right:6vw}}
 @media (max-width:520px){#nav{font-size:13px}#nav a+a{margin-left:.95em}}
 .card p{font-size:clamp(13px,1.05vw,16px);line-height:1.35;margin-top:.5em;padding-left:var(--ind);opacity:.78;max-width:19em}
 #mark{white-space:nowrap;font-size:var(--F);line-height:1;letter-spacing:-.03em}
@@ -551,7 +552,7 @@ const recNotes=REC.map((r,i)=>{
 const recFg=recNotes.filter(n=>n.tier==="fg"), recBg=recNotes.filter(n=>n.tier==="bg");
 let RV=480, recWF=0, recWB=0, recYBack=0, recYFront=0, bgScale=.64, recXF=0, recXB=0, recXFp=null, recXBp=null, recMix=0, recQ=-1, recVis=-1, RCX=0, RCY=0, RCD=10, recKey="";
 function layoutRec(narrow){
-  const rx=narrow?W*.06:W*.065, ry=narrow?H*.078:H*.098, Fr=clamp(W*(narrow?.095:.05),34,82);
+  const rx=narrow?W*.06:W*.065, ry=narrow?H*.085:H*.12, Fr=clamp(W*(narrow?.095:.05),34,82);
   recEl.style.setProperty("--rx",rx+"px"); recEl.style.setProperty("--ry",ry+"px"); recEl.style.setProperty("--Fr",Fr+"px");
   const head=recEl.querySelector(".head"), hb=ry+head.offsetHeight;
   { const sl=head.querySelector(".slot").getBoundingClientRect(); RCD=Fr*.3; RCX=sl.left-Fr*.29; RCY=sl.top-Fr*.245; }
@@ -790,7 +791,7 @@ function layout(){
 
   /* QDSAC page: sits in the held stop; the last dot parks in front of its title */
   { const Fc=clamp(W*(narrow?.135:.088),44,132); clubEl.style.setProperty("--Fc",Fc+"px"); clubEl.style.transform="none";
-    const qx=narrow?W*.06:W*.065, qy=narrow?Math.max(84,H*.12):Math.max(96,(H-clubEl.offsetHeight)/2-H*.02), sl=clubEl.querySelector(".slot"), r0=clubEl.getBoundingClientRect(), r1=sl.getBoundingClientRect();
+    const qx=narrow?W*.06:W*.065, qy=narrow?H*.085:H*.12, sl=clubEl.querySelector(".slot"), r0=clubEl.getBoundingClientRect(), r1=sl.getBoundingClientRect();
     CLD=Fc*.3; CLX=qx+(r1.left-r0.left)-Fc*.29; CLY=qy+(r1.top-r0.top)-Fc*.245; club.ox=0; club.oy=0;
     club.frames=[[0,{x:qx,y:qy+22,o:0}],[SB+.004,{x:qx,y:qy+22,o:0}],[SB+.05,{x:qx,y:qy,o:1},easeOut],[S2-.03,{x:qx,y:qy,o:1}],[S2+.008,{x:qx,y:qy-16,o:0}]];
     layoutQd(narrow,qy+clubEl.offsetHeight); }
