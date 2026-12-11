@@ -168,6 +168,8 @@ canvas.cloud{pointer-events:none}
 #cap{font-size:clamp(13px,1.05vw,16px);white-space:nowrap}
 #cap a{color:inherit;text-underline-offset:.22em}
 #nav a{color:inherit;text-decoration:none;position:relative}
+#nav a:focus:not(:focus-visible){outline:none}
+#nav a:focus-visible{outline:1.5px solid currentColor;outline-offset:5px;border-radius:3px}
 #nav a[data-go]::after{content:"";position:absolute;left:50%;top:calc(100% + 6px);width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:currentColor;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
 #nav a.on::after{transform:scale(1)}
 #nav a+a,#nav a+span,#nav span+a{margin-left:1.6em}
@@ -461,7 +463,7 @@ actStars.forEach((st,i)=>{const pick=()=>{actSel=i;actKey="";pushActive=true;ren
   st.addEventListener("pointerenter",e=>{if(e.pointerType==="mouse"){actHover=i;actKey="";render(cur)}});
   st.addEventListener("pointerleave",e=>{if(e.pointerType==="mouse"){actHover=null;actKey="";render(cur)}});st.addEventListener("keydown",e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pick()}})});
 /* each star holds still for most of its stretch of scroll; the line to the next one draws in the rest */
-const AP0=()=>S2+.008, AP1=()=>SA-.04;
+const AP0=()=>S2+.016, AP1=()=>SA-.034; /* stars start once the header is fully in */
 function actPos(s,n){const P=clamp((s-AP0())/(AP1()-AP0()),0,1)*n, k=Math.min(n-1,Math.floor(P)); return [P,k,P-k]}
 function actG(s,n){ if(s<S2+.004)return 0; const [P,k,f]=actPos(s,n); return Math.min(n-1,k+(k<n-1?sstep(.6,1,f):0))/(n-1)*.86 }
 let actSnapT=0;
@@ -473,7 +475,7 @@ function actSnap(){
 }
 addEventListener("scroll",()=>{clearTimeout(actSnapT);actSnapT=setTimeout(actSnap,200)},{passive:true});
 function renderAct(s){
-  const tIn=sstep(S2-.004,S2+.026,s), tOut=1-sstep(SA-.03,SA+.004,s), textO=tIn*tOut*(1-dMix);
+  const tIn=sstep(S2-.004,S2+.014,s), tOut=1-sstep(SA-.03,SA+.004,s), textO=tIn*tOut*(1-dMix);
   /* after Activity the constellation stays on as part of the sky; on a phone it is a vertical chain, so it goes, and it steps back behind the notes */
   const recIn=recQ>0&&recQ<1?sstep(0,.04,recQ)*(1-sstep(.96,1,recQ)):0, afterK=W<700?0:.24*(1-.55*recIn);
   const fadeX=Math.max(sstep(SA-.03,SA+.05,s), recQ>0?sstep(0,.04,Math.min(recQ,1)):0); /* the scroll waits at SH during Recognition, so finish this fade there */
@@ -989,7 +991,7 @@ const HOLD_P=.875,S1=.565,SB=.659,S2=.78,SA=.888;
    while the recognition belt runs on its own progress q */
 const BASEV=1015, SH=SA+.004;
 /* vh of page scroll per unit of s, beat by beat: the bridge, the QDSAC stop and Activity get more room */
-const KS=[0,S1,SB,S2,SH,1], KM=[.78,1.6,1.4,1.7,1], KV=[0]; for(let i=0;i<5;i++)KV.push(KV[i]+(KS[i+1]-KS[i])*BASEV*KM[i]);
+const KS=[0,S1,SB,S2,SH,1], KM=[.78,1.6,1.4,2.2,1], KV=[0]; for(let i=0;i<5;i++)KV.push(KV[i]+(KS[i+1]-KS[i])*BASEV*KM[i]);
 const VSH=KV[4]; let TOTV=KV[5]+480;
 function recomputeMap(){TOTV=KV[5]+RV;document.getElementById("track").style.height=(TOTV+100)+"vh"}
 const vOfS=s=>{let i=0;while(i<4&&s>KS[i+1])i++;return KV[i]+(s-KS[i])*BASEV*KM[i]};
@@ -1115,7 +1117,7 @@ function tick(now){
   requestAnimationFrame(tick);
 }
 addEventListener("scroll",readScroll,{passive:true});
-document.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();closeDetail();const max=document.documentElement.scrollHeight-innerHeight;const g=a.dataset.go,m={top:0,about:sOf(.31),work:sOf(.67),club:(SB+S2)/2+.01,act:S2+(SA-S2)*.42,contact:1};scrollTo({top:max*(g==="rec"?(VSH+RV*.06)/TOTV:rOfS(m[g])),behavior:reduce?"auto":"smooth"})}));
+document.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();closeDetail();const max=document.documentElement.scrollHeight-innerHeight;const g=a.dataset.go,m={top:0,about:sOf(.345),work:sOf(.665),club:(qdA(2)+.008+S2-.028)/2,act:AP0()+(.3/ACT.length)*(AP1()-AP0()),contact:1};scrollTo({top:max*(g==="rec"?(VSH+RV*.06)/TOTV:rOfS(m[g])),behavior:reduce?"auto":"smooth"})}));
 let rz; addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{layout();readScroll()},120)});
 (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>{
   layout();readScroll();rC=rT;cur=sOfR(rC);recQ=qOfR(rC);
