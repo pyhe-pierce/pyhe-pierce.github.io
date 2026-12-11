@@ -132,7 +132,7 @@ canvas.cloud{pointer-events:none}
 #act .cap p{font-size:clamp(17px,1.65vw,24px);line-height:1.34;margin-top:.35em}
 #act .cap.swap>b,#act .cap.swap>p{animation:capin .45s ease both}
 #act .cap .hint{display:block;font-style:normal;font-size:13px;opacity:.55;margin-top:.7em}
-@media (hover:none){#act .cap .hint{visibility:hidden}#act .cap .hint::before{content:"Tap a star.";visibility:visible}}
+@media (hover:none){#act .cap .hint{font-size:0;margin-top:9px}#act .cap .hint::before{content:"Tap a star.";font-size:13px}}
 @keyframes capin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 #about{width:min(86vw,35rem);font-size:clamp(20px,2.25vw,33px);line-height:1.27;letter-spacing:-.01em}
 #contact{font-size:clamp(18px,2vw,28px);white-space:nowrap;text-align:center}
@@ -259,7 +259,7 @@ canvas.cloud{pointer-events:none}
 #rec .orig:focus-visible{outline:1.5px solid var(--ink);outline-offset:3px}
 #rec .in.swap .tx,#rec .in.swap .big,#rec .in.swap .pull,#rec .in.swap .kind{animation:capin .4s ease both}
 /* until the first layout has placed everything, only the sky shows */
-#stage:not(.ready)>*:not(#glow):not(#tint):not(#grain){visibility:hidden}
+#stage:not(.ready)>*:not(#glow):not(#tint):not(#grain){visibility:hidden!important;opacity:0!important}
 /* loading: an ellipsis typing itself in the empty sky; it only shows if loading takes a moment */
 #loader{position:fixed;left:50%;top:50%;z-index:70;display:flex;gap:14px;transform:translate(-50%,-50%);pointer-events:none;opacity:0;animation:ldin .4s ease .25s forwards}
 #loader i{display:block;width:13px;height:13px;background:#16161d;border-radius:53% 47% 51% 49%/48% 54% 46% 52%;animation:ldhop 1.05s cubic-bezier(.3,.7,.4,1) infinite}
@@ -1130,14 +1130,17 @@ function tick(now){
 }
 addEventListener("scroll",readScroll,{passive:true});
 document.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();closeDetail();const max=document.documentElement.scrollHeight-innerHeight;const g=a.dataset.go,m={top:0,about:sOf(.345),work:sOf(.665),club:(qdA(2)+.008+S2-.028)/2,act:AP0()+(.3/ACT.length)*(AP1()-AP0()),contact:1};scrollTo({top:max*(g==="rec"?(VSH+RV*.06)/TOTV:rOfS(m[g])),behavior:reduce?"auto":"smooth"})}));
-let rz; addEventListener("resize",()=>{clearTimeout(rz);rz=setTimeout(()=>{layout();readScroll()},120)});
-(document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(()=>{
+let rz,booted=false; addEventListener("resize",()=>{if(!booted)return;clearTimeout(rz);rz=setTimeout(()=>{layout();readScroll()},120)});
+/* start as soon as fonts are in, but never wait on a slow font longer than ~1.8s: lay out with what we have, and re-lay once the font lands */
+const fontsIn=document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve();
+fontsIn.then(()=>{if(booted){layout();readScroll()}});
+Promise.race([fontsIn,new Promise(r=>setTimeout(r,1800))]).then(()=>{
+  if(booted)return;booted=true;
   layout();readScroll();rC=rT;cur=sOfR(rC);recQ=qOfR(rC);
   /* project screenshots live in /img; fetch them quietly once the page has settled */
   setTimeout(()=>{const go=()=>Object.values(SHOTS).forEach(v=>{const im=new Image();im.decoding="async";im.src=v.src}); "requestIdleCallback" in window?requestIdleCallback(go,{timeout:4000}):go()},2500);
   if(!reduce&&target<.012){intro.on=true;intro.t0=performance.now();intro.m=[0,0,0,0,0,0];stage.classList.add("intro")}
   render(cur);requestAnimationFrame(()=>{stage.classList.add("ready");tick(performance.now())})});
-setTimeout(()=>stage.classList.add("ready"),4000);
 window.__detail=i=>{if(i==null)closeDetail();else openDetail(i)};
 window.__seek=s=>{intro.on=false;intro.m=[1,1,1,1,1,1];stage.classList.remove("intro");cur=target=s;rT=rC=rOfS(s);recQ=qOfR(rC);lastSky=-9;render(s);const p=storyP(s);if(p>.76)drawParticles(p,performance.now(),s);else fc.clearRect(0,0,W,H)};
 window.__seekP=p=>__seek(sOf(p));
