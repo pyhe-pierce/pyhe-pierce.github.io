@@ -752,7 +752,7 @@ function layout(){
   /* clouds */
   const cw0=Math.max(W,H*.9); const cs=[[cw0*.46,-cw0*.08,H*.2,.05,3],[cw0*.4,W-cw0*.3,H*.02,.09,8],[cw0*.56,W*.5-cw0*.2,H*.56,.14,5]];
   clouds.forEach((t,i)=>{const [cw,x,y,dep,seed]=cs[i],ch=cw*.62; drawCloud(t.el,Math.round(cw),Math.round(ch),seed);
-    CDIM[i]=[cw,ch]; const X=W*dep*2.2,Y=H*dep*.5,at=(pp,o)=>{const ss=sOf(pp);return [ss,{x:x-X*ss,y:y-Y*ss,o:o}]}; t.byS=1; t.frames=[at(0,1),at(.775,1),at(.865,.3),[S2,{x:x-X*S2,y:y-Y*S2,o:.28}],at(.955,.22),[1,{x:x-X,y:y-Y,o:.22}]]; t.lin=true;});
+    CDIM[i]=[cw,ch]; const X=W*dep*2.2,Y=H*dep*.5; t.X=X; t.Y=Y; const at=(pp,o)=>{const ss=sOf(pp);return [ss,{x:x-X*ss,y:y-Y*ss,o:o}]}; t.byS=1; t.frames=[at(0,1),at(.775,1),at(.865,.3),[S2,{x:x-X*S2,y:y-Y*S2,o:.28}],at(.955,.22),[1,{x:x-X,y:y-Y,o:.22}]]; t.lin=true;});
 
   /* dot row */
   const gap=120*k, rowW=gap*6;
@@ -1082,7 +1082,8 @@ function render(s){
       if(dist<R&&dist>.01){const f=Math.pow(1-dist/R,2)*Math.max(22,t.rad*1.2*Math.min(1,(v.s??1)+.35)); tx=dx/dist*f; ty=dy/dist*f}
       t.px+=(tx-t.px)*.16; t.py+=(ty-t.py)*.16; if(Math.abs(tx-t.px)+Math.abs(ty-t.py)>.05)pushActive=true; x+=t.px; y+=t.py;
     }
-    if(t.ci!=null){t.bx=x;t.by=y;x=cloudX(t.ci,x)}
+    /* during the recognition hold the story clock stands still, but the clouds keep going with the scroll at their usual pace (and keep that offset afterwards) */
+    if(t.ci!=null){const hq=clamp(recQ,0,1)*RV/BASEV; x-=t.X*hq; y-=t.Y*hq; t.bx=x;t.by=y;x=cloudX(t.ci,x)}
     const tf=`translate3d(${(x-t.ox).toFixed(1)}px,${(y-t.oy).toFixed(1)}px,0) rotate(${rot.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
     if(tf!==t.last){t.el.style.transform=tf;t.last=tf}
     const os=o.toFixed(3); if(os!==t.lo){t.el.style.opacity=os;t.lo=os}
