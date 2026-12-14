@@ -57,9 +57,13 @@ canvas.cloud{pointer-events:none}
 #stage.intro #hero h1,#stage.intro #hero p{animation:rise .9s ease-out both}
 #stage.intro #hero p{animation-delay:.15s}
 @keyframes draw{to{stroke-dashoffset:0}}
-/* a small note under the dot row, like a caption on a type specimen; it surfaces once the opening settles */
-#dotnote{font-size:13px;letter-spacing:.02em;line-height:1.4;color:var(--ink);opacity:.66;white-space:nowrap}
-#stage.intro #dotnote span{display:inline-block;animation:rise .8s ease-out 2.2s both}
+/* a small third line under the subtitle, out where the letters are not: where the six dots come from */
+/* on a computer it is printed on the dotted sheet above SCROLL, where no letter outline runs; on a phone it sits under the subtitle */
+#hero p.dn{display:none;margin-top:1.3em;font-size:13px;letter-spacing:.02em;line-height:1.45;opacity:.66;max-width:24em}
+#pnote{font-size:13px;letter-spacing:.02em;line-height:1.5;color:var(--ink);opacity:.66;width:17.5em}
+#stage.intro #pnote span{display:inline-block;animation:rise .8s ease-out 2.2s both}
+@media (max-aspect-ratio:85/100){#hero p.dn{display:block}#pnote{display:none}}
+#stage.intro #hero p.dn{animation-delay:2.2s}
 @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 #fx{position:absolute;inset:0;z-index:39;pointer-events:none}
 #scrim{width:100%;height:100%;z-index:2;pointer-events:none;background:radial-gradient(ellipse 62% 70% at 24% 42%,rgba(14,16,58,.62),rgba(14,16,58,.3) 55%,rgba(14,16,58,0) 100%)}
@@ -473,8 +477,8 @@ ORDER.forEach((ch,i)=>{
   if(ch==="i")D.classList.add("last");
   dots[ch]=track(D,15); dots[ch].dot=i; dots[ch].px=0; dots[ch].py=0; dots[ch].dm=0;
 });
-const heroEl=el("div","t",stage,45); heroEl.id="hero"; heroEl.innerHTML=`<h1>Pierce He</h1><p>Still working on it</p>`; const hero=track(heroEl,6); hero.fade=1;
-const noteEl=el("div","t",stage,45); noteEl.id="dotnote"; noteEl.innerHTML="<span>Six dots, taken from r f i c j y in Scory Serif, a typeface I drew.</span>"; const dotnote=track(noteEl,8); dotnote.fade=1;
+const heroEl=el("div","t",stage,45); heroEl.id="hero"; heroEl.innerHTML=`<h1>Pierce He</h1><p>Still working on it</p><p class="dn">Six dots, taken from r f i c j y in Scory Serif, a typeface I drew.</p>`; const hero=track(heroEl,6); hero.fade=1;
+const pnEl=el("div","t",stage,45); pnEl.id="pnote"; pnEl.innerHTML="<span>Six dots, taken from r f i c j y in Scory Serif, a typeface I drew.</span>"; const pnote=track(pnEl,8);
 const hintEl=el("div","t",stage,45); hintEl.id="hint"; hintEl.innerHTML=`<i></i><span>SCROLL</span>`; const hint=track(hintEl,6); hint.fade=1;
 const cards=PROJECTS.map((p,i)=>{const c=el("div","t card paper",stage,34+ (i%2)); c.innerHTML=`<div class="sh"></div><div class="lift"><div class="bg"></div><div class="inner"><span class="no">0${i+1}</span><h2>${p.t}</h2><p>${p.d}</p><span class="more">Read more</span></div></div>`;
   c.tabIndex=0; c.setAttribute("role","button"); c.setAttribute("aria-label",p.t+", read more");
@@ -762,8 +766,6 @@ function layout(){
   const gap=120*k, rowW=gap*6;
   const rx=(narrow?W*.5:W*.56)-rowW/2, ry=narrow?H*.47:H*.44;
   const row=ORDER.map((ch,i)=>[rx+gap*(i>2?i+1:i),ry]); ROW=row;
-  { const nx=narrow?W*.07:rx-gap*.32, ny=ry+gap*(narrow?.62:.55); noteEl.style.whiteSpace=narrow?"normal":"nowrap"; noteEl.style.width=narrow?(W*.62)+"px":"auto";
-    dotnote.frames=[[0,{x:nx,y:ny,o:1}],[.05,{x:nx,y:ny,o:1}],[.085,{x:nx,y:ny-10,o:0}]]; }
 
   /* big papers: [w,h, cx,cy, rot, fill, opts, out dx,dy,dr, end cx,cy,rot] */
   const P={
@@ -897,6 +899,8 @@ function layout(){
   /* hero copy */
   hero.frames=[[0,{x:narrow?W*.06:W*.065,y:narrow?H*.12:H*.15,o:1}],[.05,{x:narrow?W*.06:W*.065,y:narrow?H*.12:H*.15,o:1}],[.13,{x:narrow?W*.06:W*.065,y:H*.1,o:0}]];
   hint.frames=[[0,{x:narrow?W*.06:W*.065,y:H*.9-34,o:1}],[.03,{x:narrow?W*.06:W*.065,y:H*.9-34,o:0}]];
+  { const py=H*.9-34-pnEl.offsetHeight-16; const sx=W*.065+(hintEl.querySelector("span").offsetLeft||0); /* left edge lines up with the word SCROLL */
+    pnote.frames=narrow?[[0,{x:0,y:0,o:0}],[1,{x:0,y:0,o:0}]]:[[0,{x:sx,y:py,o:1}],[.03,{x:sx,y:py,o:0}]]; }
   for(const key in papers)papers[key].fade=1;
   for(const t of T){t.el.style.transformOrigin=t.ox+"px "+t.oy+"px";t.last=""}
   buildParticles(narrow);
@@ -1209,7 +1213,7 @@ fontsIn.then(()=>{if(booted){layout();readScroll()}});
 Promise.race([fontsIn,new Promise(r=>setTimeout(r,1800))]).then(()=>{
   if(booted)return;booted=true;
   layout();
-  ["#glow","#tint","#grain","#scrim","#fx","#qdw","#letters","#hero","#hint","#dotnote","#about","#bridge1","#bridge2","#mark","#colophon"].forEach(q=>{const e=document.querySelector(q);if(e)e.setAttribute("aria-hidden","true")});
+  ["#glow","#tint","#grain","#scrim","#fx","#qdw","#letters","#hero","#hint","#pnote","#about","#bridge1","#bridge2","#mark","#colophon"].forEach(q=>{const e=document.querySelector(q);if(e)e.setAttribute("aria-hidden","true")});
   stage.querySelectorAll(":scope>canvas,:scope>.paper:not(.card),:scope>.dot,:scope>.qcap").forEach(e=>e.setAttribute("aria-hidden","true"));readScroll();rC=rT;cur=sOfR(rC);recQ=qOfR(rC);
   /* project screenshots live in /img; fetch them quietly once the page has settled */
   setTimeout(()=>{const go=()=>Object.values(SHOTS).forEach(v=>{const im=new Image();im.decoding="async";im.src=v.src}); "requestIdleCallback" in window?requestIdleCallback(go,{timeout:4000}):go()},2500);
