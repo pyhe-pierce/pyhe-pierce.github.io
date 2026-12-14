@@ -509,7 +509,7 @@ function actG(s,n){ if(s<S2+.004)return 0; const [P,k,f]=actPos(s,n); return Mat
 function renderAct(s){
   const tIn=sstep(S2-.004,S2+.014,s), tOut=1-sstep(SA-.03,SA+.004,s), textO=tIn*tOut*(1-dMix);
   /* after Activity the constellation stays on as part of the sky; on a phone it is a vertical chain, so it goes, and it steps back behind the notes */
-  const recIn=recQ>0&&recQ<1?sstep(0,.04,recQ)*(1-sstep(.96,1,recQ)):0, afterK=W<700?0:.24*(1-.55*recIn);
+  const recIn=recQ>0&&recQ<1?sstep(0,.04,recQ)*(1-sstep(.96,1,recQ)):0, afterK=W<700?0:.24*(1-.55*recIn)*starK(dayF(s)); /* and it goes with the other stars before dawn */
   const fadeX=Math.max(sstep(SA-.03,SA+.05,s), recQ>0?sstep(0,.04,Math.min(recQ,1)):0); /* the scroll waits at SH during Recognition, so finish this fade there */
   const skyO=Math.max(textO, tIn*(s>SA?afterK+(1-afterK)*(1-fadeX):1))*(1-dMix);
   const vis=skyO>.004?1:0; if(vis!==actVis){actEl.style.visibility=vis?"visible":"hidden";actVis=vis}
@@ -901,6 +901,7 @@ function layout(){
   for(const t of T){t.el.style.transformOrigin=t.ox+"px "+t.oy+"px";t.last=""}
   buildParticles(narrow);
   if(dIdx!=null){fillDetail(dIdx);measureDetail()}
+  dayAnchors(); lastSky=-9;
   render(cur);
 }
 
@@ -967,22 +968,36 @@ function drawQd(s){
 
 /* ---------- sky, particles, pointer ---------- */
 const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
-const SKIES={dawn:["#aebbe8","#cfd2ee","#f1dccf","#f8cbab"],noon:["#7fb2ee","#a9cdf4","#d6e8f8","#f3f7fb"],late:["#86abe6","#bccdea","#f1dfc0","#f8d49c"],golden:["#7c8fd0","#c3b2d2","#f6c79a","#fbb96f"],dusk:["#4f4f9e","#9a68a6","#ee8f6c","#f8c07c"],twilight:["#151a47","#2c2d70","#62467f","#b96a6c"],night:["#080a20","#11153a","#22255c","#39316c"]};
+const SKIES={dawn:["#aebbe8","#cfd2ee","#f1dccf","#f8cbab"],noon:["#7fb2ee","#a9cdf4","#d6e8f8","#f3f7fb"],late:["#86abe6","#bccdea","#f1dfc0","#f8d49c"],golden:["#7c8fd0","#c3b2d2","#f6c79a","#fbb96f"],dusk:["#4f4f9e","#9a68a6","#ee8f6c","#f8c07c"],twilight:["#151a47","#2c2d70","#62467f","#b96a6c"],night:["#080a20","#11153a","#22255c","#39316c"],predawn:["#26336f","#3f4c8f","#6d6fa8","#ad8fa8"],sunrise:["#44549a","#7078b4","#d8a3a8","#f6bf95"]};
 for(const key in SKIES)SKIES[key]=SKIES[key].map(hex);
-const SKYK=[[0,"dawn"],[.2,"dawn"],[.46,"noon"],[.58,"noon"],[.66,"late"],[.725,"golden"],[.785,"dusk"],[.86,"twilight"],[.876,"twilight"],[.955,"night"]];
+/* the sky runs one whole day by how far down the page you are: morning, a long day, sunset by the bridge,
+   night for the stars and the first half of the notes, the blue before dawn, and the next morning at Contact */
+let SKYK=[[0,"dawn"],[1,"dawn"]], DK={};
+function dayAnchors(){
+  const fS=s=>(s<SH?vOfS(s):vOfS(s)+RV)/TOTV, fQ=q=>(VSH+RV*q)/TOTV;
+  const vis=t=>{let a=null,z=null; for(let i=0;i<=1500;i++){const s=i/1500,o=sample(t,t.byS?s:storyP(s)).o??1; if(o>.02){if(a===null)a=s;z=s}} return [a,z]};
+  const capOut=fS(vis(cap)[1]), b2In=fS(vis(b2)[0]), clubIn=fS(vis(club)[0]), recEnd=fQ(1), conIn=fS(vis(T.find(t=>t.el.id==="contact"))[0]);
+  /* sunset happens between the Work caption leaving and the bridge line arriving; sunrise between the last note and Contact. The text changes colour only in those gaps, when there is no copy on screen */
+  DK={noon:fS(sOf(.12)),late:capOut-.02,golden:(capOut+b2In)/2,dusk:b2In+.006,twi:clubIn,night:fS(S2+.01),n2:fQ(.06),pre:fQ(.42),pre2:recEnd,dawn:conIn,
+      fgA:capOut+.004,fgA2:b2In-.004,fgB:recEnd+.001,fgB2:lerp(recEnd,conIn,.7)};
+  SKYK=[[0,"dawn"],[DK.noon*.35,"dawn"],[DK.noon,"noon"],[DK.late,"noon"],[(DK.late+DK.golden)/2,"late"],[DK.golden,"golden"],[DK.dusk,"dusk"],[DK.twi,"twilight"],[DK.night,"night"],[DK.n2,"night"],[DK.pre,"predawn"],[DK.pre2,"sunrise"],[DK.dawn,"dawn"],[1,"dawn"]];
+}
+function skyCols(p){let i=1; while(i<SKYK.length-1&&SKYK[i][0]<p)i++; const A=SKYK[i-1],B=SKYK[i],u0=clamp((p-A[0])/(B[0]-A[0]||1),0,1),u=lerp(u0,sstep(0,1,u0),p>DK.night?.12:.55);
+  return SKIES[A[1]].map((ca,n)=>mix(ca,SKIES[B[1]][n],u))}
+const dayF=s=>(s<SH?vOfS(s):vOfS(s)+RV*(s>SH?1:clamp(recQ,0,1)))/TOTV;
+const starK=t=>1-sstep(DK.n2,DK.pre2,t);
 const INK=[22,22,29], LIGHT=[246,241,228], STAR=[255,246,224];
 const mix=(a,b,t)=>[0,1,2].map(i=>Math.round(lerp(a[i],b[i],t)));
 const tint=document.getElementById("tint"); let skyStr="",fgStr="",lastSky=-9,lastTint="",lastGlow="";
 const glow=document.getElementById("glow");
 function sky(p){
-  p=lerp(p,.6,dMix); if(Math.abs(p-lastSky)<.0015)return; lastSky=p;
-  let i=1; while(i<SKYK.length-1&&SKYK[i][0]<p)i++; const A=SKYK[i-1],B=SKYK[i],u0=clamp((p-A[0])/(B[0]-A[0]||1),0,1),u=lerp(u0,sstep(0,1,u0),.55);
-  const c=SKIES[A[1]].map((ca,n)=>"rgb("+mix(ca,SKIES[B[1]][n],u).join(",")+")");
+  p=lerp(p,(DK.noon+DK.late)/2,dMix); if(Math.abs(p-lastSky)<.0006)return; lastSky=p;
+  const c=skyCols(p).map(v=>"rgb("+v.join(",")+")");
   const str=`linear-gradient(180deg,${c[0]} 0%,${c[1]} 36%,${c[2]} 74%,${c[3]} 100%)`;
   if(str!==skyStr){stage.style.background=str;skyStr=str}
-  const fg="rgb("+mix(INK,LIGHT,sstep(.795,.855,p)).join(",")+")"; if(fg!==fgStr){stage.style.setProperty("--fg",fg);fgStr=fg}
-  const tv=(sstep(.88,.955,p)*.5).toFixed(2); if(tv!==lastTint){tint.style.opacity=tv;lastTint=tv}
-  const gv=(sstep(.6,.76,p)*(1-sstep(.8,.95,p)*.92)).toFixed(2); if(gv!==lastGlow){glow.style.opacity=gv;lastGlow=gv}
+  const fg="rgb("+mix(INK,LIGHT,sstep(DK.fgA,DK.fgA2,p)*(1-sstep(DK.fgB,DK.fgB2,p))).join(",")+")"; if(fg!==fgStr){stage.style.setProperty("--fg",fg);fgStr=fg}
+  const tv=(sstep(DK.twi,DK.night,p)*(1-sstep(DK.n2,DK.pre,p))*.5).toFixed(2); if(tv!==lastTint){tint.style.opacity=tv;lastTint=tv}
+  const gv=(sstep(DK.late,DK.golden,p)*(1-sstep(DK.dusk,DK.night,p)*.92)+sstep(DK.pre,DK.pre2,p)*.32+sstep(DK.pre2,DK.dawn,p)*.2).toFixed(2); if(gv!==lastGlow){glow.style.opacity=gv;lastGlow=gv}
 }
 
 function buildParticles(narrow){
@@ -1021,7 +1036,7 @@ function drawParticles(p,now,s){
     if(tau>2.75){intro.on=false;intro.m=[1,1,1,1,1,1];stage.classList.remove("intro")}
     return;
   }
-  const tw=now/1000, lastA=sstep(.9,.975,p), cpts=clouds.map(c=>{const v=sample(c,s);return [cloudX(c.ci,v.x-mx*c.dp),v.y-my*c.dp]});
+  const tw=now/1000, sk=starK(dayF(s)), lastA=sstep(.9,.975,p)*sk, cpts=clouds.map(c=>{const v=sample(c,s);return [cloudX(c.ci,v.x-mx*c.dp),v.y-my*c.dp]});
   for(const q of PT){
     const ex=q.sx*W, ey=q.sy*H; let x,y,rad,al,c=STAR;
     if(q.i===LAST){ if(lastA<=0)continue; x=ex;y=ey;rad=q.ss;al=lastA*(.62+.38*Math.sin(tw*q.sp+q.ph)); }
@@ -1029,7 +1044,7 @@ function drawParticles(p,now,s){
       if(u2<=0){ const e=1-Math.pow(1-Math.min(1,u1),2.2), f=1-e, kx=q.x0+q.ox*q.pf, ky=q.y0+q.oy*q.pf;
         x=f*f*q.x0+2*f*e*kx+e*e*cx; y=f*f*q.y0+2*f*e*ky+e*e*cy+Math.sin(tw*q.sp+q.ph)*1.3*e; rad=lerp(2.2,q.cs,e); al=lerp(1,.86,e); }
       else if(u2<1){ const C=cpts[q.c], e=ease(u2), pt=bez(cx,cy,C[0]+q.cu*CDIM[q.c][0],C[1]+q.cv*CDIM[q.c][1],q.bend*.6,e); x=pt[0]; y=pt[1]; rad=lerp(q.cs,1.3,e); al=.86*(1-sstep(.6,1,u2)); }
-      else { const u3=(s-q.st)/.02; if(u3<=0)continue; x=ex; y=ey; rad=q.ss; al=sstep(0,1,u3)*(.62+.38*Math.sin(tw*q.sp+q.ph)); } }
+      else { const u3=(s-q.st)/.02; if(u3<=0)continue; x=ex; y=ey; rad=q.ss; al=sstep(0,1,u3)*(.62+.38*Math.sin(tw*q.sp+q.ph))*sk; } }
     const k=Math.min(15,Math.round(al*15)); if(k<=0)continue; const P=PB[k]||(PB[k]=new Path2D()); P.moveTo(x+rad,y); P.arc(x,y,rad,0,6.283); PU[k]=1;
   }
   /* batched by alpha: about 15 fills a frame instead of several hundred */
@@ -1061,14 +1076,13 @@ const qOfR=r=>(r*TOTV-VSH)/RV;
 const rOfS=s=>(s<SH?vOfS(s):vOfS(s)+RV)/TOTV;
 const storyP=s=>s<=S1?s/S1*HOLD_P:s<=SA?HOLD_P:HOLD_P+(s-SA)/(1-SA)*(1-HOLD_P);
 const sOf=p=>p<=HOLD_P?p/HOLD_P*S1:SA+(p-HOLD_P)/(1-HOLD_P)*(1-SA);
-const skyP=(s,p)=>s<S2?p:Math.max(p,HOLD_P+.06*sstep(S2,S2+(SA-S2)*.35,s));
 function sample(t,p){
   const f=t.frames; if(p<=f[0][0])return f[0][1]; const n=f.length; if(p>=f[n-1][0])return f[n-1][1];
   let i=1; while(f[i][0]<p)i++; const A=f[i-1],B=f[i]; let u=(p-A[0])/(B[0]-A[0]||1); u=t.lin?u:(B[2]||ease)(u);
   const a=A[1],b=B[1],o={}; for(const key in b)o[key]=lerp(a[key]??b[key],b[key],u); return o;
 }
 function render(s){
-  const p=storyP(s); sky(skyP(s,p)); pushActive=false; renderAct(s); renderRec();
+  const p=storyP(s); sky(dayF(s)); pushActive=false; renderAct(s); renderRec();
   qdM=qdMix(s); for(const c of clouds)c.om=1-.55*qdM; renderQdCaps(s);
   if(dMix!==lastDM){fx.style.opacity=(1-dMix).toFixed(3);navEl.style.opacity=(1-dMix).toFixed(3);navEl.style.visibility=dMix>.98?"hidden":"visible";navEl.style.pointerEvents=dMix>.3?"none":"auto";lastDM=dMix}
   for(const t of T){ if(!t.frames.length)continue; const v=sample(t,t.byS?s:p); let o=v.o??1, rot=v.r||0;
