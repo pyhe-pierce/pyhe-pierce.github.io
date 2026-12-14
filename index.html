@@ -88,7 +88,7 @@ canvas.cloud{pointer-events:none}
 .card .more{padding-left:var(--ind);margin-top:.55em;font-size:clamp(12px,.95vw,14px);text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1px}
 .card:hover .more{text-decoration-thickness:2px}
 #detail{outline:none;position:absolute;inset:0;bottom:var(--sb,0px);z-index:47;overflow-y:auto;visibility:hidden;pointer-events:none;color:var(--ink);opacity:0;transition:opacity .35s ease,visibility 0s .35s}
-#detail.open{visibility:visible;pointer-events:auto;opacity:1;transition:opacity .5s ease .12s}
+#detail.open{visibility:visible;pointer-events:auto;opacity:1;transition:opacity .45s ease .2s}
 #detail .wrap{min-height:100%;max-width:1180px;padding:clamp(78px,13vh,130px) clamp(20px,6.5vw,96px) clamp(26px,5vh,54px);display:flex;flex-direction:column}
 #detail button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:.22em;text-decoration-thickness:1px;font-size:clamp(14px,1.1vw,17px)}
 #detail button:hover{text-decoration-thickness:2px}
@@ -128,7 +128,7 @@ canvas.cloud{pointer-events:none}
 #act svg path{fill:none;stroke:var(--fg);stroke-opacity:.45;stroke-width:1}
 #act .star{position:absolute;left:0;top:0;pointer-events:auto;cursor:pointer;outline:none}
 #act .pt{position:absolute;left:-5px;top:-5px;width:10px;height:10px;border-radius:50%;background:var(--fg);box-shadow:0 0 0 0 rgba(255,246,224,0);transition:box-shadow .5s,transform .4s cubic-bezier(.2,.9,.25,1.4)}
-#act .pt::after{content:"";position:absolute;left:-10px;top:-10px;right:-10px;bottom:-10px;border-radius:50%}
+#act .pt::after{content:"";position:absolute;left:-17px;top:-17px;right:-17px;bottom:-17px;border-radius:50%}
 #act .star.on .pt{box-shadow:0 0 14px 5px rgba(255,240,214,.45)}
 #act .star.sel .pt{transform:scale(1.5)}
 #act .star:focus-visible .pt{outline:1.5px solid var(--fg);outline-offset:5px}
@@ -185,6 +185,12 @@ canvas.cloud{pointer-events:none}
 #cap a{color:inherit;text-underline-offset:.22em}
 #nav a{color:inherit;text-decoration:none;position:relative}
 #prog{position:absolute;left:0;top:0;width:100%;height:2px;background:currentColor;opacity:.42;transform:scaleX(0);transform-origin:0 50%;pointer-events:none} /* how far through the page you are */
+/* small links keep their look but take a finger-sized tap (about 44px tall) */
+#nav a::before{content:"";position:absolute;left:-5px;right:-5px;top:-15px;bottom:-15px}
+#rec .orig{position:relative}
+#rec .orig::after{content:"";position:absolute;left:-10px;right:-10px;top:-12px;bottom:-12px}
+#detail .topbar button{position:relative}
+#detail .topbar button::after{content:"";position:absolute;left:-8px;right:-8px;top:-13px;bottom:-13px}
 #nav a:focus:not(:focus-visible){outline:none}
 #nav a:focus-visible{outline:1.5px solid currentColor;outline-offset:5px;border-radius:3px}
 #nav a[data-go]::after{content:"";position:absolute;left:50%;top:calc(100% + 6px);width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:currentColor;transform:scale(0);transition:transform .35s cubic-bezier(.3,1.6,.5,1)}
@@ -587,7 +593,10 @@ const recNotes=REC.map((r,i)=>{
     if(r.en){const flip=e=>{if(e)e.stopPropagation(); setLang(o,!o.zh)}; n.addEventListener("click",()=>flip()); n.querySelector(".orig").addEventListener("click",flip)}
   } else {
     n.addEventListener("click",()=>{if(focusNote===o)setFocus(null);else setFocus(o)});
-    if(r.en){n.querySelector(".orig").addEventListener("click",e=>{e.stopPropagation(); if(focusNote!==o)setFocus(o); else setLang(o,!o.zh)})}
+    /* keyboard: Enter or Space brings a back-row note forward; on a translated note, pressing again shows the original */
+    n.tabIndex=0; n.setAttribute("role","button"); n.setAttribute("aria-label","Bring forward the note from "+(r.by||"Qibao Dwight")+(r.when?", "+r.when:""));
+    n.addEventListener("keydown",e=>{if(e.key!=="Enter"&&e.key!==" ")return; e.preventDefault(); if(focusNote!==o)setFocus(o); else if(r.en)setLang(o,!o.zh); else setFocus(null)});
+    if(r.en){n.querySelector(".orig").tabIndex=-1;n.querySelector(".orig").addEventListener("click",e=>{e.stopPropagation(); if(focusNote!==o)setFocus(o); else setLang(o,!o.zh)})}
   }
   return o;
 });
@@ -607,7 +616,7 @@ function layoutRec(narrow){
   const R=rng(23);
   let xf=0;
   recFg.forEach(n=>{
-    const k=n.r.k, w=Math.round(k==="mail"?(narrow?fgBaseW:Math.min(fgBaseW*1.58,610)):k==="chat"?(narrow?fgBaseW:fgBaseW*1.04):k==="scrap"?(narrow?fgBaseW*.94:fgBaseW*.92):fgBaseW);
+    const k=n.r.k; let w=Math.round(k==="mail"?(narrow?fgBaseW:Math.min(fgBaseW*1.58,610)):k==="chat"?(narrow?fgBaseW:fgBaseW*1.04):k==="scrap"?(narrow?fgBaseW*.94:fgBaseW*.92):fgBaseW);
     n.el.style.width=w+"px"; n.el.style.setProperty("--np",fgPad+"px");
     const inn=n.el.querySelector(".in"); let nf=narrow?14:15, pf=narrow?19.5:clamp(W*.0165,20,25);
     inn.querySelectorAll(".mail p").forEach(p=>p.style.display="");
@@ -615,6 +624,9 @@ function layoutRec(narrow){
     const both=()=>{if(!n.r.en)return fit(); const z=n.zh; n.el.classList.remove("zh"); const a=fit(); n.el.classList.add("zh"); const b=fit(); n.el.classList.toggle("zh",z); return Math.max(a,b)};
     let h=both();
     while(h>availF&&nf>11.5){nf-=.5;pf=Math.max(16,pf-.85);h=both()}
+    /* a long note that still doesn't fit (a short window): let it grow wider instead of running off the bottom */
+    const wMax=Math.round(narrow?W*.9:Math.min(W*.5,w*1.8));
+    while(h>availF&&w<wMax){w=Math.min(wMax,w+20); n.el.style.width=w+"px"; h=both()}
     h=fit();
     if(h>availF){const ps=[...inn.querySelectorAll(".mail p")]; for(let j=ps.length-1;j>1&&h>availF;j--){ps[j].style.display="none";h=fit()}}
     n.w=w; n.h=Math.ceil(h); n.el.style.height=n.h+"px";
@@ -758,8 +770,16 @@ const LAST=ORDER.indexOf("i");
    out inside the always-visible part (100svh), and the strip below is just more sky. */
 const vhProbe=document.createElement("div"); vhProbe.style.cssText="position:fixed;left:0;top:0;width:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none"; document.body.appendChild(vhProbe);
 let stageH=0;
+/* A short computer window (under 700px tall, e.g. half a laptop screen) can't fit the scenes at a readable type size.
+   There the page is laid out as if the window were 700px tall and the whole stage is scaled down to fit, like zooming out. */
+const SHORT=700, fineP=matchMedia("(pointer:fine)").matches; let ZS=1;
 function layout(){
-  W=stage.clientWidth; stageH=stage.clientHeight; H=Math.min(stageH,vhProbe.offsetHeight||stageH);
+  const RW=document.documentElement.clientWidth, RH=vhProbe.offsetHeight||innerHeight;
+  ZS=(fineP&&RH<SHORT&&RW/RH>1.25)?Math.max(.7,RH/SHORT):1;
+  stage.style.transform="none";
+  if(ZS<1){stage.style.right="auto";stage.style.width=(RW/ZS)+"px";stage.style.height=(RH/ZS)+"px";stage.style.transformOrigin="0 0"}
+  else{stage.style.right="";stage.style.width="";stage.style.height=""}
+  W=stage.clientWidth; stageH=stage.clientHeight; H=ZS<1?stageH:Math.min(stageH,vhProbe.offsetHeight||stageH);
   stage.style.setProperty("--sb",(stageH-H)+"px");
   const narrow=W/H<.85, U=Math.min(W*(narrow?.95:.62),H), EM=narrow?Math.min(W*.98,H*.6):U*1.12, k=EM/1000;
   K=k; FAR=Math.hypot(W,H);
@@ -914,7 +934,7 @@ function layout(){
   for(const t of T){t.el.style.transformOrigin=t.ox+"px "+t.oy+"px";t.last=""}
   buildParticles(narrow);
   if(dIdx!=null){fillDetail(dIdx);measureDetail()}
-  dayAnchors(); lastSky=-9;
+  dayAnchors(); if(ZS<1)stage.style.transform="scale("+ZS+")"; lastSky=-9;
   render(cur);
 }
 
@@ -1068,7 +1088,7 @@ function drawParticles(p,now,s){
 const PB=[],PU=[],IB=[],IU=[];
 
 let mxT=0,myT=0,mx=0,my=0,ptx=-9999,pty=-9999,pushActive=false;
-addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return; mxT=e.clientX/W*2-1; myT=e.clientY/H*2-1; ptx=e.clientX; pty=e.clientY; ptrMoved=performance.now()},{passive:true});
+addEventListener("pointermove",e=>{if(e.pointerType!=="mouse")return; ptx=e.clientX/ZS; pty=e.clientY/ZS; mxT=ptx/W*2-1; myT=pty/H*2-1; ptrMoved=performance.now()},{passive:true});
 document.addEventListener("pointerleave",()=>{ptx=pty=-9999;mxT=myT=0});
 
 /* ---------- scroll engine ----------
@@ -1144,7 +1164,7 @@ function flipShots(){
 }
 function measureDetail(){
   const h2=wrapEl.querySelector("h2"), sl=wrapEl.querySelector(".slot"); if(!sl)return;
-  const Ft=parseFloat(getComputedStyle(h2).fontSize), r=sl.getBoundingClientRect(); DD=Ft*.3; DX=r.left-Ft*.29; DY=r.top-Ft*.245;
+  const Ft=parseFloat(getComputedStyle(h2).fontSize), r=sl.getBoundingClientRect(); DD=Ft*.3; DX=r.left/ZS-Ft*.29; DY=r.top/ZS-Ft*.245;
 }
 const shotReady=new Set(), shotWait={};
 function loadShot(src){ if(shotReady.has(src))return Promise.resolve();
@@ -1228,7 +1248,7 @@ function tick(now){
   {const q=qOfR(rC); if(q!==recQ){recQ=q;need=true}} {const dt=clamp((now-(tick.l||now))/16.67,.25,3); tick.l=now; if(stepRec(dt))need=true}
   if(Math.abs(mxT-mx)+Math.abs(myT-my)>.0006){mx+=(mxT-mx)*.07;my+=(myT-my)*.07;need=true}
   if(now-ptrMoved<400)need=true;
-  if(Math.abs(dT-dMix)>.001){dMix+=(dT-dMix)*.11;need=true}else dMix=dT;
+  if(Math.abs(dT-dMix)>.001){dMix+=(dT-dMix)*(dT>dMix?.24:.11);need=true}else dMix=dT; /* opening: the scene clears quickly so its words never sit under the project text */
   let ptLive=false; if(intro.on||storyP(cur)>.76)ptLive=drawParticles(storyP(cur),now,cur)!==false; else if(fxDirty){fc.clearRect(0,0,W,H);fxDirty=false}
   if(need)render(cur);
   if(!reduce){const dt=Math.min(.1,(now-(tick.c||now))/1000); tick.c=now;
@@ -1243,7 +1263,9 @@ let loopT=0; function wake(){if(loopT){clearTimeout(loopT);loopT=0;requestAnimat
 ["scroll","wheel","pointermove","pointerdown","touchstart","keydown","resize","focusin","popstate","hashchange"].forEach(ev=>addEventListener(ev,wake,{passive:true,capture:true}));
 addEventListener("scroll",readScroll,{passive:true});
 function goSec(g,instant){const max=document.documentElement.scrollHeight-innerHeight;const m={top:0,about:sOf(.345),work:sOf(.665),club:(qdA(2)+.008+S2-.028)/2,act:AP0()+(.3/ACT.length)*(AP1()-AP0()),contact:1};
-  scrollTo({top:max*(g==="rec"?(VSH+RV*.06)/TOTV:rOfS(m[g])),behavior:instant||reduce?"auto":"smooth"})}
+  scrollTo({top:max*(g==="rec"?(VSH+RV*recLandQ())/TOTV:rOfS(m[g])),behavior:instant||reduce?"auto":"smooth"})}
+/* where the nav lands in In their words: the first note must be whole on screen (on a phone it would otherwise hang off the right edge) */
+function recLandQ(){const n=[...recFg].sort((a,b)=>a.x-b.x)[0]; if(!n)return .06; const A=W*1.04,B=-recWF-50, x06=lerp(A,B,.06)+n.x, want=Math.min(x06,W-30-n.w); return clamp((want-n.x-A)/(B-A),.02,.5)}
 document.querySelectorAll("[data-go]").forEach(a=>a.addEventListener("click",e=>{e.preventDefault();const g=a.dataset.go,h=HASH[g];
   if(dIdx!=null){const p=detPushed;closeDetail(true);setHash(h,!p)}else setHash(h,true); goSec(g)}));
 addEventListener("popstate",()=>{const r=parseHash();
@@ -1254,14 +1276,17 @@ addEventListener("popstate",()=>{const r=parseHash();
    the translated notes and Contact. A stop that is off screen brings its scene in first */
 function kbStops(){
   const L=[...stage.querySelectorAll("#cap a"),...cards.map(c=>c.el),...stage.querySelectorAll("#club a"),...stage.querySelectorAll("#act .star")];
-  [...recFg].sort((a,b)=>a.x-b.x).forEach(n=>{const o=n.el.querySelector(".orig"); if(o)L.push(o)});
+  recStops().forEach(t=>L.push(t.el));
   return L.concat([...stage.querySelectorAll("#contact a")]);
 }
+function recQOf(n){const fg=n.tier==="fg", A=fg?W*1.04:W*.84, B=fg?-recWF-50:-recWB+W*.14, w=fg?n.w:n.w*bgScale; return clamp((W/2-n.x-w/2-A)/(B-A),.02,.98)}
+function recStops(){const L=[]; recNotes.forEach(n=>{const el=n.tier==="bg"?n.el:n.el.querySelector(".orig"); if(el)L.push({el,n,q:recQOf(n)})}); return L.sort((a,b)=>a.q-b.q)}
 function kbShow(t){
   const max=document.documentElement.scrollHeight-innerHeight, top=c=>scrollTo({top:Math.round(max*c),behavior:"auto"});
-  const stars=[...stage.querySelectorAll("#act .star")], si=stars.indexOf(t), note=recFg.find(n=>n.el.contains(t));
+  const stars=[...stage.querySelectorAll("#act .star")], si=stars.indexOf(t), note=recNotes.find(n=>n.el.contains(t));
+  if(focusNote&&!focusNote.el.contains(t))setFocus(null);
   if(si>=0)top(rOfS(AP0()+((si+.3)/stars.length)*(AP1()-AP0())));
-  else if(note){const A=W*1.04,B=-recWF-50,q=clamp((W/2-note.x-note.w/2-A)/(B-A),.02,.98); top((VSH+RV*q)/TOTV)}
+  else if(note)top((VSH+RV*recQOf(note))/TOTV);
   else{const sec=t.closest(".card,#cap")?"work":t.closest("#club")?"club":"contact"; if(sec!==navOn)goSec(sec,true)}
   readScroll(); rC=rT; cur=sOfR(rC); recQ=qOfR(rC); lastSky=-9; render(cur); wake();
   t.focus({preventScroll:true});
@@ -1278,7 +1303,7 @@ let rz,booted=false,lastRW=innerWidth,lastRH=innerHeight; const coarse=matchMedi
 addEventListener("resize",()=>{if(!booted)return;clearTimeout(rz);rz=setTimeout(()=>{
   /* on a phone the address bar sliding in and out only changes the height a little: keep the scene as it is, just re-read the scroll */
   /* the stage is sized to the large viewport, so a phone's address bar sliding leaves it alone; only a real size change re-lays the scene */
-  if(stage.clientWidth!==W||stage.clientHeight!==stageH)layout();
+  if(fineP?(document.documentElement.clientWidth!==lastRW||innerHeight!==lastRH):(stage.clientWidth!==W||stage.clientHeight!==stageH)){lastRW=document.documentElement.clientWidth;lastRH=innerHeight;layout()}
   readScroll()},120)});
 /* start as soon as fonts are in, but never wait on a slow font longer than ~1.8s: lay out with what we have, and re-lay once the font lands */
 const fontsIn=document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve();
