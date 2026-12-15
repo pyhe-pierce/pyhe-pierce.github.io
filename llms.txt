@@ -59,4 +59,5 @@ Notes from teachers and mentors, quoted as written. Chinese notes are given in E
 
 - [Scory Studio](https://scoryib.com): the studio behind most of the work above
 - [X](https://x.com/HappiestPeng)
+- [Xiaohongshu](https://www.xiaohongshu.com/user/profile/5b680b8d607c14000140212b)
 - [GitHub](https://github.com/pyhe-pierce)
