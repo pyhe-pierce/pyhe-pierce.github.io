@@ -892,7 +892,7 @@ function layout(){
   conEl.style.transform="none"; colEl.style.transform="none";
   const mw=markEl.offsetWidth, mh=markEl.offsetHeight, conH=conEl.offsetHeight, colH=colEl.offsetHeight;
   const gap2=Math.max(12,H*.022), blockH=mh*1.1+conH+gap2+colH;
-  const mx=W/2, my=Math.max(H*.14+mh/2,H*.445-blockH/2+mh/2); mark.ox=mw/2;mark.oy=mh/2;
+  const mx=W/2, my=Math.max(H*.14+mh/2,H*.495-blockH/2+mh/2); mark.ox=mw/2;mark.oy=mh/2;
   mark.frames=[[0,{x:mx,y:my,o:0}],[.885,{x:mx,y:my+F*.05,o:0}],[.955,{x:mx,y:my,o:1},easeOut]];
   const gp=markEl.querySelector(".gap"); const dotX=mx-mw/2+gp.offsetLeft+F*.118, dotY=my-mh/2+gp.offsetTop-F*.04;
   con.ox=conEl.offsetWidth/2; con.oy=0; const cy1=my+mh*.6, cy2=cy1+conH+gap2;
