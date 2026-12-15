@@ -698,9 +698,8 @@ function layoutRec(narrow){
 }
 /* each line sags between pins and rises with a slow wave */
 const recClipY=(n)=>n.tier==="fg"?(recYFront+n.yo+Math.sin(n.x/(W*.52)+1.5)*Math.min(14,H*.016)):(recYBack+n.yo+Math.sin(n.x/(W*.62)+.4)*Math.min(11,H*.013));
-function drawRope(pathEl,pts,sagK){
-  if(!pts.length){pathEl.setAttribute("d","");return}
-  const L=[[pts[0][0]-W,pts[0][1]-4],...pts,[pts[pts.length-1][0]+W,pts[pts.length-1][1]-4]];
+function drawRope(pathEl,pts,sagK,y0){
+  const L=pts.length?[[Math.min(-80,pts[0][0]-W),pts[0][1]-4],...pts,[Math.max(W+80,pts[pts.length-1][0]+W),pts[pts.length-1][1]-4]]:[[-80,y0-4],[W+80,y0-4]];
   let d=`M${L[0][0].toFixed(1)} ${L[0][1].toFixed(1)}`;
   for(let i=1;i<L.length;i++){const A=L[i-1],B=L[i],sag=Math.min(28,Math.abs(B[0]-A[0])*sagK); d+=`Q${((A[0]+B[0])/2).toFixed(1)} ${((A[1]+B[1])/2+sag*2).toFixed(1)} ${B[0].toFixed(1)} ${B[1].toFixed(1)}`}
   pathEl.setAttribute("d",d);
@@ -749,8 +748,8 @@ function renderRec(){
     if(lifting){if(sh)sh.style.opacity=(.34*(1-e)).toFixed(3); if(pin)pin.style.opacity=(1-e).toFixed(3)}
     else{if(sh&&sh.style.opacity)sh.style.opacity=""; if(pin&&pin.style.opacity)pin.style.opacity=""}
   });
-  drawRope(recLineBack,ptsB,.055);
-  drawRope(recLineFront,ptsF,.07);
+  drawRope(recLineBack,ptsB,.055,recYBack+pyB);
+  drawRope(recLineFront,ptsF,.07,recYFront+pyF);
   recMeterB.style.transform=`scaleX(${qc.toFixed(3)})`;
   const nt=String(near+1).padStart(2,"0")+" / "+String(recFg.length).padStart(2,"0"); if(recMeterN.textContent!==nt)recMeterN.textContent=nt;
 }
