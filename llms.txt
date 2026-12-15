@@ -61,4 +61,3 @@ Notes from teachers and mentors, quoted as written. Chinese notes are given in E
 - [X](https://x.com/HappiestPeng)
 - [Xiaohongshu](https://www.xiaohongshu.com/user/profile/5b680b8d607c14000140212b)
 - [GitHub](https://github.com/pyhe-pierce)
-- [Afdian](https://afdian.com/a/scory): support Scory (live, verification in progress)
