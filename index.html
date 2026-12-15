@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var d=document.documentElement;d.classList.remove("no-js");function fb(e){if(window.__pyheReady)return;if(e&&e.filename&&e.filename!==location.href)return;d.classList.add("no-js");var m=document.getElementById("text-version");if(m){m.inert=false;m.querySelectorAll("a").forEach(function(a){a.removeAttribute("tabindex")})}}window.addEventListener("error",fb);window.addEventListener("unhandledrejection",fb);window.__pyheFallback=fb;})();</script>
 <title>Pierce He</title>
 <meta name="description" content="Pierce He builds things for the web: study tools, games, a typeface and one fictional city.">
 <meta name="theme-color" content="#aebbe8">
@@ -310,6 +311,36 @@ canvas.cloud{pointer-events:none}
 #rotate span{font-size:14px;opacity:.78}
 @media (orientation:landscape) and (max-height:500px) and (pointer:coarse){#rotate{display:flex} html,body{overflow:hidden}}
 @media (prefers-reduced-motion:reduce){#rotate .ph{animation:none;transform:none}}
+
+/* no-JS and boot-failure fallback: reveal the full semantic text version in Scory Serif on solid paper */
+html.no-js,html.no-js body{background:var(--paper);color:var(--ink);overflow:auto}
+html.no-js #stage,html.no-js #track,html.no-js #loader,html.no-js #rotate{display:none!important}
+html.no-js #text-version.sr-only{position:static!important;width:auto!important;height:auto!important;margin:0 auto!important;padding:clamp(36px,7vw,84px) clamp(20px,6.5vw,48px) clamp(56px,9vw,112px)!important;overflow:visible!important;clip:auto!important;clip-path:none!important;white-space:normal!important;max-width:46rem}
+html.no-js #text-version h1{font-weight:400;font-size:clamp(42px,7vw,78px);line-height:.98;letter-spacing:-.035em}
+html.no-js #text-version p{font-size:clamp(15.5px,1.2vw,17.5px);line-height:1.58}
+html.no-js #text-version p+p{margin-top:.7em}
+html.no-js #text-version>p{margin-top:1.1em;font-size:clamp(17px,1.5vw,21px);line-height:1.5;max-width:34em;opacity:.86}
+html.no-js #text-version section{margin-top:clamp(36px,6vw,60px);padding-top:clamp(22px,3.4vw,32px);border-top:1px solid rgba(22,22,29,.18)}
+html.no-js #text-version h2{font-weight:400;font-size:clamp(26px,3.6vw,40px);line-height:1.08;letter-spacing:-.025em;margin-bottom:.65em}
+html.no-js #text-version article{margin-top:clamp(24px,4vw,38px);padding-top:clamp(18px,2.8vw,26px);border-top:1px solid rgba(22,22,29,.12)}
+html.no-js #text-version article:first-of-type{margin-top:1.35em}
+html.no-js #text-version h3{font-weight:400;font-size:clamp(21px,2.4vw,28px);line-height:1.16;letter-spacing:-.02em;margin-bottom:.45em}
+html.no-js #text-version a{color:var(--ink);text-underline-offset:.22em;text-decoration-thickness:1px}
+html.no-js #text-version a:hover{text-decoration-thickness:2px}
+html.no-js #text-version a:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:2px}
+html.no-js #text-version dl{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:.65em 1.25em;margin:1.1em 0;padding:.85em 0;border-top:1px solid rgba(22,22,29,.16);border-bottom:1px solid rgba(22,22,29,.16)}
+html.no-js #text-version dt{font-size:12px;letter-spacing:.09em;text-transform:uppercase;opacity:.72;padding-top:.22em}
+html.no-js #text-version dd{font-size:clamp(15px,1.15vw,17px);line-height:1.5}
+html.no-js #text-version ol{list-style:none;margin-top:1em}
+html.no-js #text-version ol li{padding:.75em 0;border-top:1px solid rgba(22,22,29,.12);font-size:clamp(15.5px,1.2vw,17.5px);line-height:1.52}
+html.no-js #text-version ol li:last-child{border-bottom:1px solid rgba(22,22,29,.12)}
+html.no-js #text-version ol strong{font-weight:400;display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;opacity:.74;margin-bottom:.25em}
+html.no-js #text-version figure{margin-top:1.4em;padding:1em 0 1em 1.2em;border-left:2px solid rgba(22,22,29,.22)}
+html.no-js #text-version blockquote p{font-size:clamp(15px,1.15vw,17px);line-height:1.6}
+html.no-js #text-version [lang="zh-Hans"]{font-family:"Scory Serif","Noto Serif SC","Source Han Serif SC",serif;font-weight:300}
+html.no-js #text-version blockquote:lang(zh) p+p{font-size:clamp(14px,1.05vw,15.5px);line-height:1.8;opacity:.74;font-weight:300}
+html.no-js #text-version figcaption{margin-top:.65em;font-size:12.5px;letter-spacing:.04em;opacity:.72}
+@media (max-width:560px){html.no-js #text-version dl{grid-template-columns:1fr;gap:.2em}html.no-js #text-version dd+dt{margin-top:.65em}}
 </style>
 </head>
 <body>
@@ -1335,7 +1366,7 @@ Promise.race([fontsIn,new Promise(r=>setTimeout(r,1800))]).then(()=>{
   if(r0.sec&&r0.sec!=="top"&&!(nav0.type==="reload"&&r0.det==null)){goSec(r0.sec,true);readScroll();rC=rT;cur=sOfR(rC);recQ=qOfR(rC)}
   if(r0.det!=null)requestAnimationFrame(()=>requestAnimationFrame(()=>openDetail(r0.det,true)));
   if(!reduce&&target<.012){intro.on=true;intro.t0=performance.now();intro.m=[0,0,0,0,0,0];stage.classList.add("intro")}
-  render(cur);requestAnimationFrame(()=>{stage.classList.add("ready");tick(performance.now())})});
+  render(cur);requestAnimationFrame(()=>{window.__pyheReady=1;stage.classList.add("ready");tick(performance.now())})});
 window.__detail=i=>{if(i==null)closeDetail();else openDetail(i)};
 window.__seek=s=>{intro.on=false;intro.m=[1,1,1,1,1,1];stage.classList.remove("intro");cur=target=s;rT=rC=rOfS(s);recQ=qOfR(rC);lastSky=-9;render(s);const p=storyP(s);if(p>.76)drawParticles(p,performance.now(),s);else fc.clearRect(0,0,W,H)};
 window.__seekP=p=>__seek(sOf(p));
