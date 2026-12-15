@@ -61,7 +61,7 @@ canvas.cloud{pointer-events:none}
 /* a small third line under the subtitle, out where the letters are not: where the six dots come from */
 /* on a computer it is printed on the dotted sheet above SCROLL, where no letter outline runs; on a phone it sits under the subtitle */
 #hero p.dn{display:none;margin-top:1.3em;font-size:13px;letter-spacing:.02em;line-height:1.45;opacity:.82;max-width:24em}
-#pnote{font-size:13px;letter-spacing:.02em;line-height:1.5;color:var(--ink);opacity:.82;width:17.5em}
+#pnote{font-size:clamp(13.5px,1.05vw,15px);letter-spacing:.018em;line-height:1.5;color:var(--ink);opacity:.94;width:18em;text-shadow:0 0 6px var(--paper),0 0 12px var(--paper)}
 #stage.intro #pnote span{display:inline-block;animation:rise .8s ease-out 2.2s both}
 @media (max-aspect-ratio:85/100){#hero p.dn{display:block}#pnote{display:none}}
 #stage.intro #hero p.dn{animation-delay:2.2s}
@@ -76,7 +76,7 @@ canvas.cloud{pointer-events:none}
 #hero p{margin-top:1.1em;font-size:clamp(16px,1.45vw,21px);line-height:1.4;max-width:21em}
 #nav{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:baseline;padding:clamp(18px,2.6vw,34px) 6.5vw;font-size:clamp(14px,1.1vw,17px);z-index:70}
 #nav span+span{margin-left:1.6em}
-#hint{font-size:13px;letter-spacing:.08em;display:flex;align-items:center;gap:.8em}
+#hint{font-size:13px;letter-spacing:.08em;display:flex;align-items:center;gap:.8em;text-shadow:0 0 6px var(--paper),0 0 12px var(--paper)}
 #hint i{display:block;width:1px;height:34px;background:var(--ink);transform-origin:top;animation:drip 2.2s cubic-bezier(.6,0,.2,1) infinite}
 @keyframes drip{0%{transform:scaleY(0)}55%{transform:scaleY(1)}100%{transform:scaleY(1);opacity:0}}
 .card{color:var(--ink)}
@@ -465,7 +465,7 @@ function paperSVG(w,h,seed,fill,opts={}){
   const rim=tornPath(w,h,seed,0,amp*.5,8), body=tornPath(w,h,seed+7,amp*.6,amp*.95,6);
   let defs="", extra="";
   if(opts.grid){
-    defs+=`<pattern id="${id}g" width="${opts.grid}" height="${opts.grid}" patternUnits="userSpaceOnUse"><circle cx="${opts.grid/2}" cy="${opts.grid/2}" r="${opts.grid*.075}" fill="#16161d" opacity=".34"/></pattern>`;
+    defs+=`<pattern id="${id}g" width="${opts.grid}" height="${opts.grid}" patternUnits="userSpaceOnUse"><circle cx="${opts.grid/2}" cy="${opts.grid/2}" r="${opts.grid*.06}" fill="#16161d" opacity=".18"/></pattern>`;
     extra+=`<path d="${body}" fill="url(#${id}g)"/>`;
   }
   if(opts.fiber){
