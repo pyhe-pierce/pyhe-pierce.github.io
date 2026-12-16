@@ -1375,6 +1375,8 @@ window.__seek=s=>{intro.on=false;intro.m=[1,1,1,1,1,1];stage.classList.remove("i
 window.__seekP=p=>__seek(sOf(p));
 window.__seekQ=q=>{intro.on=false;intro.m=[1,1,1,1,1,1];stage.classList.remove("intro");rT=rC=(VSH+RV*q)/TOTV;cur=target=SH;recQ=q;lastSky=-9;render(cur);drawParticles(storyP(cur),performance.now(),cur)};
 window.__intro=ms=>{intro.t0=performance.now()-ms};
+/* lightweight visit counter: fires after first paint so it never touches LCP or layout */
+(function(){try{if(location.hostname!=="pyhe.me"||navigator.webdriver||localStorage.getItem("pyhe_no_track")==="1")return;setTimeout(function(){var u="https://pyhe-analytics.pyhe-pierce.workers.dev/hit",p=JSON.stringify({path:location.pathname,ref:document.referrer||"",sw:innerWidth});if(navigator.sendBeacon){navigator.sendBeacon(u,new Blob([p],{type:"text/plain"}))}else{fetch(u,{method:"POST",body:p,keepalive:true,mode:"cors"}).catch(function(){})}},2000);}catch(e){}})();
 </script>
 </body>
 </html>
