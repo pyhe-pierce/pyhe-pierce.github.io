@@ -622,6 +622,7 @@ const regionNames = (typeof Intl !== "undefined" && Intl.DisplayNames)
 
 function countryLabel(code){
   if (!code || code === "XX" || code === "T1") return "Unknown";
+  if (code === "CN") return "Mainland China";
   try { return regionNames ? regionNames.of(code) : code; }
   catch { return code; }
 }
