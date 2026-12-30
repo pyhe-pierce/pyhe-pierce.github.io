@@ -235,6 +235,13 @@ header.nav a.home:hover{text-decoration:underline;text-underline-offset:.22em;te
 .bar-more .bar-name{opacity:.72;font-style:italic}
 .bar-more .bar-fill{opacity:.35;background:var(--ink)}
 .bar-more{padding-top:9px;border-top:1px dashed rgba(22,22,29,.22)}
+.bar-toggle{display:flex;justify-content:space-between;align-items:baseline;gap:12px;width:100%;margin-top:2px;padding:9px 0 0;border:0;border-top:1px dashed rgba(22,22,29,.22);background:none;color:inherit;font:inherit;font-size:clamp(14.5px,1.15vw,16px);text-align:left;cursor:pointer}
+.bar-toggle .bar-name{font-style:italic;text-decoration:underline;text-underline-offset:.2em;text-decoration-thickness:1px;opacity:.85}
+.bar-toggle:hover .bar-name{opacity:1;text-decoration-thickness:2px}
+.bar-toggle:focus-visible{outline:2px solid var(--verm);outline-offset:3px}
+.bar-extra{display:flex;flex-direction:column;gap:13px}
+.bar-extra[hidden]{display:none}
+.bar-extra .bar-row:first-child .bar-fill{background:var(--ink);opacity:.8}
 
 /* Recent Visits Sheet */
 .recent-sheet{margin-top:clamp(22px,3vw,34px)}
@@ -397,6 +404,7 @@ td.dim{opacity:.72}
             <svg viewBox="76 -685 88 86" aria-hidden="true"><path transform="scale(1,-1)" d="M120 599Q102 599 89.0 611.5Q76 624 76 642Q76 660 89.0 672.5Q102 685 120 685Q138 685 151.0 672.5Q164 660 164 642Q164 624 151.0 611.5Q138 599 120 599Z"/></svg>
             <span>Countries</span>
           </h2>
+          <div class="sh-meta" id="countryCount"></div>
         </div>
         <div class="bars" id="countryBars"></div>
       </div>
@@ -653,14 +661,16 @@ async function fetchStats(pw){
   return res.json();
 }
 
-function renderBars(el, items, labelFn, total, more){
+function renderBars(el, items, labelFn, total, opt){
+  opt = opt || {};
   if (!items || !items.length) {
     el.innerHTML = '<div class="empty">Nothing recorded yet.</div>';
     return;
   }
+  const CAP = 12;
   const max = Math.max(...items.map(x => x.views), 1);
-  const shown = items.reduce((a, b) => a + b.views, 0);
-  const sum = total || shown || 1;
+  const listed = items.reduce((a, b) => a + b.views, 0);
+  const sum = total || listed || 1;
   const row = (lbl, views, w, cls) => `<div class="bar-row${cls ? " " + cls : ""}">
       <div class="bar-top">
         <span class="bar-name" title="${esc(lbl)}">${esc(lbl)}</span>
@@ -668,10 +678,27 @@ function renderBars(el, items, labelFn, total, more){
       </div>
       <div class="bar-track"><div class="bar-fill" style="width:${w.toFixed(1)}%"></div></div>
     </div>`;
-  let html = items.map(it => row(labelFn(it), it.views, Math.max(2, (it.views / max) * 100))).join("");
-  /* the stats endpoint only returns the top 12, so whatever is left over goes in one last row */
-  const rest = (total || 0) - shown;
-  if (more && items.length >= 12 && rest > 0) html += row(more, rest, Math.max(2, Math.min(100, (rest / max) * 100)), "bar-more");
+  const rowOf = it => row(labelFn(it), it.views, Math.max(2, (it.views / max) * 100));
+  const head = items.slice(0, CAP).map(rowOf).join("");
+  if (opt.noun && items.length > CAP) {
+    /* the full list came back: show the top 12, the rest behind a toggle */
+    const extra = items.slice(CAP), extraViews = extra.reduce((a, b) => a + b.views, 0);
+    const open = el.dataset.open === "1";
+    el.innerHTML = head
+      + `<div class="bar-extra"${open ? "" : " hidden"}>${extra.map(rowOf).join("")}</div>`
+      + `<button type="button" class="bar-toggle" aria-expanded="${open}">`
+      + `<span class="bar-name">${open ? "Show top 12 only" : `+ ${extra.length} more ${opt.noun}`}</span>`
+      + `<span class="bar-num"><b>${fmtNum(extraViews)}</b> · ${Math.round((extraViews / sum) * 100)}%</span></button>`;
+    el.querySelector(".bar-toggle").onclick = () => { el.dataset.open = open ? "0" : "1"; renderBars(el, items, labelFn, total, opt); };
+    return;
+  }
+  let html = head;
+  /* only the top 12 came back: count what we can, sum the rest into one row */
+  const rest = (total || 0) - listed;
+  if (opt.noun && items.length >= CAP && rest > 0) {
+    const n = opt.count && opt.count > items.length ? opt.count - items.length : 0;
+    html += row(n ? `+ ${n} more ${opt.noun}` : `+ more ${opt.noun}`, rest, Math.max(2, Math.min(100, (rest / max) * 100)), "bar-more");
+  }
   el.innerHTML = html;
 }
 
@@ -773,8 +800,11 @@ function renderAll(data){
   document.getElementById("updatedAt").textContent = `Updated ${fmtUTC8(data.now)} · crawlers and previews filtered out.`;
 
   renderChart();
-  renderBars(document.getElementById("refBars"), data.referrers, r => r.ref, s.total_views, "+ more sources");
-  renderBars(document.getElementById("countryBars"), data.countries, r => countryLabel(r.country), s.total_views, "+ more countries");
+  renderBars(document.getElementById("refBars"), data.referrers, r => r.ref, s.total_views, { noun: "sources", count: data.ref_count });
+  renderBars(document.getElementById("countryBars"), data.countries, r => countryLabel(r.country), s.total_views, { noun: "countries", count: data.country_count });
+  { const known = (data.countries || []).filter(c => c.country && c.country !== "XX" && c.country !== "T1").length;
+    const n = data.country_count || ((data.countries || []).length < 12 || (data.countries || []).length > 12 ? known : 0);
+    document.getElementById("countryCount").textContent = n ? `${n} ${n === 1 ? "country" : "countries"}` : ""; }
   renderBars(document.getElementById("deviceBars"), data.devices, r => r.device, s.total_views);
 
   const tb = document.getElementById("recentBody");
