@@ -232,6 +232,9 @@ header.nav a.home:hover{text-decoration:underline;text-underline-offset:.22em;te
 .bar-fill{height:100%;background:var(--ink);opacity:.8}
 .bar-row:first-child .bar-fill{background:var(--verm);opacity:1}
 .empty{font-size:15px;opacity:.62;padding:8px 0}
+.bar-more .bar-name{opacity:.72;font-style:italic}
+.bar-more .bar-fill{opacity:.35;background:var(--ink)}
+.bar-more{padding-top:9px;border-top:1px dashed rgba(22,22,29,.22)}
 
 /* Recent Visits Sheet */
 .recent-sheet{margin-top:clamp(22px,3vw,34px)}
@@ -650,25 +653,26 @@ async function fetchStats(pw){
   return res.json();
 }
 
-function renderBars(el, items, labelFn, total){
+function renderBars(el, items, labelFn, total, more){
   if (!items || !items.length) {
     el.innerHTML = '<div class="empty">Nothing recorded yet.</div>';
     return;
   }
   const max = Math.max(...items.map(x => x.views), 1);
-  const sum = total || items.reduce((a, b) => a + b.views, 0) || 1;
-  el.innerHTML = items.map(it => {
-    const pct = Math.round((it.views / sum) * 100);
-    const w = Math.max(2, (it.views / max) * 100);
-    const lbl = labelFn(it);
-    return `<div class="bar-row">
+  const shown = items.reduce((a, b) => a + b.views, 0);
+  const sum = total || shown || 1;
+  const row = (lbl, views, w, cls) => `<div class="bar-row${cls ? " " + cls : ""}">
       <div class="bar-top">
         <span class="bar-name" title="${esc(lbl)}">${esc(lbl)}</span>
-        <span class="bar-num"><b>${fmtNum(it.views)}</b> · ${pct}%</span>
+        <span class="bar-num"><b>${fmtNum(views)}</b> · ${Math.round((views / sum) * 100)}%</span>
       </div>
       <div class="bar-track"><div class="bar-fill" style="width:${w.toFixed(1)}%"></div></div>
     </div>`;
-  }).join("");
+  let html = items.map(it => row(labelFn(it), it.views, Math.max(2, (it.views / max) * 100))).join("");
+  /* the stats endpoint only returns the top 12, so whatever is left over goes in one last row */
+  const rest = (total || 0) - shown;
+  if (more && items.length >= 12 && rest > 0) html += row(more, rest, Math.max(2, Math.min(100, (rest / max) * 100)), "bar-more");
+  el.innerHTML = html;
 }
 
 function build30Days(data){
@@ -769,8 +773,8 @@ function renderAll(data){
   document.getElementById("updatedAt").textContent = `Updated ${fmtUTC8(data.now)} · crawlers and previews filtered out.`;
 
   renderChart();
-  renderBars(document.getElementById("refBars"), data.referrers, r => r.ref, s.total_views);
-  renderBars(document.getElementById("countryBars"), data.countries, r => countryLabel(r.country), s.total_views);
+  renderBars(document.getElementById("refBars"), data.referrers, r => r.ref, s.total_views, "+ more sources");
+  renderBars(document.getElementById("countryBars"), data.countries, r => countryLabel(r.country), s.total_views, "+ more countries");
   renderBars(document.getElementById("deviceBars"), data.devices, r => r.device, s.total_views);
 
   const tb = document.getElementById("recentBody");
