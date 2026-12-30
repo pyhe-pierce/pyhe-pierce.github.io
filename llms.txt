@@ -15,7 +15,7 @@ Notes for AI assistants: he goes by Pierce He; Pengye He and 何芃晔 (the same
 - [Games that classmates love](https://scoryib.com/race): Four games that run in the browser, with nothing to install: a racer, a slow boat trip, a roller coaster builder and a city builder. These are the ones my classmates keep playing. Why: I made them for fun and shared them with my class. They kept playing, so I kept adding.
   - [Play Shallow Sea](https://scoryib.com/sea)
   - [Play Out of Gravity](https://outofgravity.scoryib.com)
-  - [Play Metropolis](https://metropolis.pyhe.me)
+  - [Play Metropolis (beta)](https://metropolis.pyhe.me)
 - [The Grand Peninsula](https://kj.pyhe.me): A fictional city, built in detail. It has a City Hall website with public notices, services, a newsroom, and a history that goes back to a union of four towns in 1872. Why: I have been building this city since I was about ten. The website is where it finally gets to look official.
 
 ## Club
